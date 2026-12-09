@@ -74,6 +74,8 @@ i7-12700H (20 luồng), RTX 3050 Ti Laptop 4 GB VRAM, RAM 16 GB. Huấn luyện 
 ## Slide bảo vệ (19/11/2026)
 - `Slide bao ve do an.pptx` (21 slide, dựng từ `Mẫu thực hiện đồ án/5. Mẫu Slide báo cáo.pptx` bằng `work/slide/build_slides.py`, python-pptx ở scratchpad pylib2). 15 phút: Bảo slide 1–7, Nhân 8–12, Tiễn 13–17; sau đó Tài liệu tham khảo, Hỏi đáp, 2 phụ lục. Mỗi slide có ghi chú lời nói (speaker notes) ghi rõ người trình bày. Đã chép sang `DoAn/`.
 
+- 09/12/2026: người dùng tự sửa trang bìa (bỏ MSSV) trong bản DoAn; đã chèn mục 1.5 "Tỷ lệ đóng góp" (Bảng 1.3, mỗi người 33,33%) bằng `work/report/add_section_1_5.py`, cập nhật mục lục (63 trang), đồng bộ sang Claude/. **Từ đây sửa trực tiếp file Word; KHÔNG chạy lại build_report.py (sẽ mất các chỉnh sửa tay và mục 1.5).**
+
 ## Git (19/11/2026)
 - Thư mục `Claude/` là repo git (nhánh main, remote origin = https://github.com/TienTran7697/camera-intrusion-alert.git, public theo yêu cầu). `.gitignore` bỏ ảnh dataset, yolo11x.pt, 720p, outputs/, log, thư mục tạm. ~384 MB, 277 tệp. README.md có Phần A (chạy demo) và Phần B (làm lại từng bước). Video CAVIAR KHÔNG đưa lên git (tải bằng `code/download_data.py`), chỉ 2 video cửa hàng có trong repo. Người dùng tự `git push`.
 
