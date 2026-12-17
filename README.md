@@ -64,7 +64,7 @@ Chi tiết: [code/baseline/KET_QUA_MOC.md](code/baseline/KET_QUA_MOC.md), [code/
 camera-intrusion-alert/
 ├── README.md, requirements.txt
 ├── Bao cao do an - Hoan chinh.docx / .pdf      ← báo cáo đồ án (62 trang)
-├── Slide bao ve do an.pptx                     ← slide bảo vệ (15 phút, 3 người)
+├── Slide bao cao do an - Final.pptx            ← slide bảo vệ (15 phút, 3 người)
 ├── Bao cao tuan 1..6.docx, Ke hoach ... .xlsx  ← báo cáo tuần, kế hoạch
 ├── code/
 │   ├── setup_paths.py        ← chạy 1 lần sau khi clone
@@ -302,7 +302,7 @@ pip install python-pptx==1.0.2; python work/slide/build_slides.py
 
 ## 8. Báo cáo, slide và tài liệu
 - Báo cáo đồ án: [Bao cao do an - Hoan chinh.pdf](Bao%20cao%20do%20an%20-%20Hoan%20chinh.pdf) (mục lục có liên kết) / `.docx`
-- Slide bảo vệ: [Slide bao ve do an.pptx](Slide%20bao%20ve%20do%20an.pptx) – Bảo slide 1–7, Nhân 8–12, Tiễn 13–17; ghi chú lời nói trong phần Notes
+- Slide bảo vệ: [Slide bao cao do an - Final.pptx](Slide%20bao%20cao%20do%20an%20-%20Final.pptx) (20 slide) – Bảo slide 1–7, Nhân 8–12, Tiễn 13–18; ghi chú lời nói trong phần Notes
 - Báo cáo tuần: `Bao cao tuan 1.docx` … `Bao cao tuan 6.docx`
 - Ghi chú kết quả: [KET_QUA_MOC.md](code/baseline/KET_QUA_MOC.md), [KET_QUA_TOI_UU.md](code/optimize/KET_QUA_TOI_UU.md), [THONG_TIN_VIDEO.md](Videos/THONG_TIN_VIDEO.md), [BOI_CANH_DO_AN.md](BOI_CANH_DO_AN.md)
 - Dữ liệu: CAVIAR (Đại học Edinburgh, https://homepages.inf.ed.ac.uk/rbf/CAVIARDATA1/), Human Dataset (https://www.kaggle.com/datasets/fareselmenshawii/human-dataset)
