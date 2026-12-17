@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cây tri thức CE340</title>
+<meta name="claude:search" content="Cây tri thức tương tác của đồ án phát hiện và cảnh báo người xâm nhập vùng cấm qua camera. Người xem bấm vào các nhánh của cây (bài toán, kiến trúc, mô hình, tối ưu hóa INT8, dữ liệu, chỉ số, kết quả) để đọc giải thích, tìm kiếm và xem các câu hỏi đã hỏi. Giao diện hai cột kiểu mind map dạng danh sách, màu trắng và xanh lá.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e6f1ea);--mute:light-dark(#55645d,#9bb2a6);
+--g:light-dark(#00a862,#2fd08a);--gd:light-dark(#007a47,#7ce6b5);--mist:light-dark(#eafaf2,#0f261b);
+--line:light-dark(#d5e4dc,#1f3d2f);--card:light-dark(#f7fbf9,#0b1c14);--red:light-dark(#d92d20,#ff7166);--band:light-dark(#00a862,#0b5c38);--bandink:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+a{color:var(--gd)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em;background:var(--mist);padding:1px 5px;border-radius:4px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:20px}
+header{background:var(--band);color:var(--bandink);padding-block:28px 22px}
+header h1{font-size:clamp(28px,4.4vw,46px);font-weight:600}
+header p{margin:10px 0 0;max-width:72ch;opacity:.92}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:22px;border-top:1px solid rgba(255,255,255,.35)}
+.figs div{padding:12px 14px 2px 0}
+.figs b{display:block;font:600 clamp(24px,3vw,34px)/1.1 "Space Grotesk",sans-serif}
+.figs span{font-size:13.5px;opacity:.9}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:16px;border-bottom:1px solid var(--line)}
+.bar input{flex:1 1 240px;font:inherit;font-size:16px;padding:10px 14px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.bar input:focus{outline:2px solid var(--g);outline-offset:1px;border-color:var(--g)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-weight:500}
+.btn:hover{border-color:var(--g)}
+.btn:focus-visible,.node:focus-visible,.tg:focus-visible,.chip:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;padding-block:20px 60px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#tree{align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:6px}
+@media(max-width:860px){#tree{position:static;max-height:none}}
+#tree ul{list-style:none;margin:0;padding:0}
+#tree ul ul{margin-left:15px;padding-left:12px;border-left:1.5px solid var(--line)}
+#tree li{margin:1px 0}
+.row{display:flex;align-items:center;gap:2px}
+.tg{width:30px;height:34px;flex:none;border:0;background:none;color:var(--mute);border-radius:6px;font-size:13px;transition:transform .15s}
+.tg[aria-expanded=true]{transform:rotate(90deg)}
+.tg.leaf{visibility:hidden}
+.node{flex:1;text-align:left;border:0;background:none;padding:6px 10px;border-radius:8px;min-height:34px;font-size:15px;line-height:1.3}
+.node:hover{background:var(--mist)}
+.node.sel{background:var(--g);color:#fff;font-weight:600}
+.node.lv1{font-weight:600}
+.node .n{font-size:12px;color:var(--mute);margin-left:6px;font-weight:400}
+.node.sel .n{color:#e6fff3}
+.node.qa::before{content:"?";display:inline-grid;place-items:center;width:18px;height:18px;margin-right:7px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+#detail{min-height:60vh}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13.5px;color:var(--mute);margin-bottom:12px}
+.crumb a{color:var(--mute);text-decoration:none}.crumb a:hover{color:var(--gd);text-decoration:underline}
+#detail h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:12px}
+.lead{font-size:18px;color:var(--ink);max-width:68ch;margin:0 0 18px;padding-left:14px;border-left:4px solid var(--g)}
+.body{max-width:76ch}
+.body h3{font-size:19px;margin:24px 0 8px}
+.body p{margin:0 0 12px}.body ul,.body ol{margin:0 0 12px;padding-left:22px}.body li{margin:3px 0}
+.f{font-family:"Space Grotesk",monospace;background:var(--mist);padding:12px 16px;border-radius:10px;margin:10px 0 14px;font-size:17px;overflow-x:auto}
+.note{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0}
+.warn{border-left:4px solid var(--red)}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:14.5px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--mist)}
+td.hl,b.hl{color:var(--gd);font-weight:600}
+.bars{margin:8px 0 18px;display:grid;gap:7px}
+.br{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.br i{display:block;height:20px;border-radius:5px;background:var(--line)}
+.br i u{display:block;height:100%;border-radius:5px;background:var(--g)}
+.br.r i u{background:var(--red)}
+.br em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;counter-reset:s}
+.steps div{flex:1 1 140px;background:var(--mist);border-radius:10px;padding:10px 12px;font-size:14px;position:relative}
+.steps div b{display:block;font-family:"Space Grotesk",sans-serif;color:var(--gd);margin-bottom:2px}
+.steps div.al{background:var(--red);color:#fff}.steps div.al b{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 20px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;min-height:40px;font-size:14px}
+.chip:hover{border-color:var(--g);background:var(--mist)}
+.sec{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+.sec h3{font-size:16px;margin-bottom:8px;color:var(--mute);font-family:Inter,sans-serif;font-weight:600}
+.qmeta{font-size:13px;color:var(--mute);margin:-4px 0 14px}
+.qbox{background:var(--mist);border-radius:10px;padding:12px 16px;margin-bottom:18px;font-style:italic}
+mark{background:light-dark(#fff1a8,#5a4b00);color:inherit;border-radius:3px}
+.empty{color:var(--mute);padding:10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.br{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>INT8 nhanh gấp 2,15 lần mà gần như không mất khả năng cảnh báo</h1>
+  <p>Cây tri thức của đồ án CE340: hệ thống phát hiện và cảnh báo người xâm nhập vùng cấm qua camera (YOLO11n + ByteTrack + lượng tử hóa OpenVINO INT8). Chọn một nhánh bên trái để đọc giải thích; các câu hỏi đã hỏi nằm ở nhánh “Câu hỏi đã hỏi”.</p>
+  <div class="figs">
+   <div><b>3,2×</b><span>INT8 nhỏ hơn OpenVINO FP32 (3,3 MB)</span></div>
+   <div><b>14,0 ms</b><span>mỗi khung trên CPU 4 luồng (~71 FPS)</span></div>
+   <div><b>−0,13</b><span>điểm % mAP@50–95 sau lượng tử hóa</span></div>
+   <div><b>14/14</b><span>lượt xâm nhập báo đúng trên video kiểm thử</span></div>
+  </div>
+ </div>
+</header>
+<div class="wrap">
+ <div class="bar">
+  <input id="q" type="search" placeholder="Tìm trong cây: mAP, PTQ, điểm chân, ByteTrack…" aria-label="Tìm kiếm">
+  <button class="btn" id="openAll">Mở hết</button>
+  <button class="btn" id="closeAll">Thu gọn</button>
+  <span class="hint" id="cnt"></span>
+ </div>
+ <main>
+  <nav id="tree" aria-label="Cây tri thức"></nav>
+  <article id="detail" aria-live="polite"></article>
+ </main>
+</div>
+<script>
+{
+const bars=(rows,o={})=>{const m=o.max||Math.max(...rows.map(r=>r[1]));return `<div class="bars">${rows.map(r=>`<div class="br${r[3]?' r':''}"><span>${r[0]}</span><i><u style="width:${(r[1]/m*100).toFixed(1)}%"></u></i><em>${r[2]??r[1]}</em></div>`).join('')}</div>`};
+const tbl=(h,rows,stack=true)=>`<div class="scroll"><table class="${stack?'stack':''}"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const steps=(a)=>`<div class="steps">${a.map(s=>`<div class="${s[2]||''}"><b>${s[0]}</b>${s[1]}</div>`).join('')}</div>`;
+const L=(id,t)=>`<a href="#${id}">${t}</a>`;
+const P=p=>`<code>${p}</code>`;
+
+const PIPE=steps([["1. Khung hình","Đọc video, thu nhỏ về tối đa 1280 px ngang"],["2. YOLO11n","Phát hiện người, cho khung bao + độ tin cậy"],["3. ByteTrack","Gán ID cố định cho từng người qua các khung"],["4. Điểm chân","p = ((x1+x2)/2, y2) – giữa cạnh dưới khung bao"],["5. Trong đa giác?","Kiểm tra p với từng vùng cấm"],["6. Cảnh báo","Trong vùng 8 khung liên tiếp → báo 1 lần, lưu bằng chứng","al"]]);
+
+/* ===== CÂY TRI THỨC (k = nhánh con) ===== */
+const TREE={id:"tong-quan",t:"Đồ án CE340",s:"Hệ thống tự phát hiện người đi vào vùng cấm từ video camera cố định, phát cảnh báo kèm bằng chứng và chạy được trên CPU. Trọng tâm môn học: tối ưu hóa và lượng tử hóa INT8 cho mô hình YOLO11n.",
+b:`<h3>Hệ thống làm gì trên mỗi khung hình</h3>${PIPE}
+<p>Song song, cùng một mô hình đã fine-tune được xuất thành 3 phiên bản <b>PyTorch FP32 → OpenVINO FP32 → OpenVINO INT8</b> để so sánh công bằng trên cùng dữ liệu, cùng máy.</p>
+<h3>Ba ý cần nhớ khi bảo vệ</h3>
+<ol><li><b>mAP trên ảnh không đủ</b>: fine-tune chỉ tăng mAP@50 từ 0,549 lên 0,604, nhưng số lượt cảnh báo đúng trên CAVIAR tăng từ 2/33 lên 32/33.</li>
+<li><b>INT8 là cách tăng tốc “rẻ”</b>: nhỏ hơn 3,2×, nhanh hơn ~2,15× so với OpenVINO FP32, mAP@50–95 chỉ giảm 0,13 điểm %, cảnh báo 74/96 so với 75/96.</li>
+<li><b>Điểm yếu thật</b>: cảnh mới (cửa hàng giày) còn báo nhầm do quần áo treo bị nhận là người; tăng ngưỡng tin cậy thì giảm báo nhầm nhưng tăng bỏ sót.</li></ol>
+<p class="hint">Mẹo: bấm vào các liên kết màu xanh trong bài để nhảy sang nhánh liên quan; địa chỉ trang đổi theo nhánh nên có thể gửi link thẳng tới một mục.</p>`,
+k:[
+{id:"bai-toan",t:"Bài toán và mục tiêu",s:"Vì sao cần hệ thống, câu hỏi nghiên cứu, phạm vi và các tiêu chí nhóm tự đặt ra.",k:[
+ {id:"van-de",t:"Vấn đề và khoảng trống",s:"Người giám sát dễ bỏ sót những lần xâm nhập chỉ vài giây; các nghiên cứu trước chưa lượng tử hóa và chưa đánh giá theo sự kiện.",
+ b:`<p>Camera ở nhà xưởng, công trường, kho, cửa hàng phần lớn vẫn do người theo dõi. Khi nhìn nhiều màn hình trong thời gian dài, người trực dễ bỏ sót lượt đi vào vùng cấm chỉ kéo dài vài giây.</p>
+ <h3>Hai khoảng trống nhóm tìm ra từ tài liệu</h3>
+ <ol><li><b>Đánh giá sai cấp độ</b>: các nghiên cứu [1], [2] chủ yếu báo mAP, Precision, Recall trên ảnh. Với hệ thống cảnh báo, câu hỏi quan trọng hơn là: báo đúng bao nhiêu lượt, báo nhầm bao nhiêu lần, báo chậm bao lâu. Xem ${L("su-kien","chỉ số theo sự kiện")}.</li>
+ <li><b>Chưa tối ưu cho thiết bị biên</b>: [1], [2] dùng mô hình dạng gốc, chưa lượng tử hóa – trong khi đây là cốt lõi của môn AI cho hệ thống nhúng. Xem ${L("luong-tu-hoa","lượng tử hóa")}.</li></ol>
+ ${tbl(["Nghiên cứu","Cách xác định xâm nhập","Tối ưu hóa"],[["[1] YOLOv5/v8, 2024","Tỷ lệ diện tích khung bao trong đa giác","Chọn YOLOv8n nhỏ"],["[2] YOLOv11 + ByteTrack, 2025","Tâm khung bao đi qua đường ranh","Chạy CPU, chưa lượng tử hóa"],["[3] YOLO11 + homography, 2026","Dự đoán quỹ đạo vị trí chân trên mặt sàn","Giảm độ phân giải, số khung"],["[4] CNN + PIR trên Raspberry Pi","Phân loại hoạt động đáng ngờ","Chỉ chạy AI khi có chuyển động (6,5 W → 3,9 W)"],["<b>Đồ án</b>","Điểm chân trong đa giác + xác nhận 8 khung, báo 1 lần/lượt","<b>INT8 + đánh giá cả mô hình lẫn cảnh báo</b>"]])}`},
+ {id:"cau-hoi",t:"Câu hỏi nghiên cứu",s:"Lượng tử hóa INT8 giúp YOLO11n nhanh và nhẹ hơn bao nhiêu, và có làm giảm khả năng cảnh báo xâm nhập không?",
+ b:`<h3>Câu trả lời ngắn (Chương 4)</h3>
+ <p>Trên CPU Intel i7-12700H (4 luồng), INT8 so với OpenVINO FP32:</p>
+ ${bars([["Dung lượng FP32",10.4,"10,4 MB"],["Dung lượng INT8",3.3,"3,3 MB"]])}
+ ${bars([["Thời gian FP32",30,"30,0 ms"],["Thời gian INT8",14,"14,0 ms"]])}
+ <p>mAP@50–95 giảm từ 0,3445 xuống 0,3432 (−0,13 điểm %), số lượt cảnh báo đúng trên 96 lượt: 74 (INT8) so với 75 (FP32). Đạt tiêu chí tự đặt: giảm không quá ~2 điểm %.</p>
+ <p>Chi tiết: ${L("kq-int8-tocdo","tốc độ")}, ${L("kq-int8-chinhxac","độ chính xác")}, ${L("kq-int8-canhbao","chất lượng cảnh báo")}.</p>`},
+ {id:"pham-vi",t:"Phạm vi nghiên cứu",s:"Ứng dụng trên máy tính, đo trên CPU, demo bằng video có sẵn, chỉ phát hiện lớp người.",
+ b:tbl(["Nội dung","Phạm vi"],[["Nền tảng","Ứng dụng Python + PySide6 trên máy tính; mô hình đo và chạy trên CPU để giống thiết bị biên không GPU"],["Phần cứng","Laptop i7-12700H, RAM 16 GB; GPU RTX 3050 Ti chỉ dùng để huấn luyện và gán nhãn"],["Đầu vào","10 video CAVIAR + 2 video camera thật của cửa hàng giày"],["Huấn luyện","Human Dataset (Kaggle) + 1.412 khung trích từ CAVIAR"],["Đối tượng","Chỉ lớp người, không nhận dạng danh tính/khuôn mặt"],["Định nghĩa xâm nhập","Điểm chân đi từ ngoài vào trong vùng và ở trong đủ thời gian xác nhận; mọi người vào vùng đều là vi phạm"],["Tối ưu hóa","OpenVINO + PTQ INT8 bằng NNCF; QAT và pruning là hướng mở rộng"],["Ngoài phạm vi","Vùng cấm thay đổi, dự đoán quỹ đạo, phân biệt người được phép, chạy trên Raspberry Pi"]])},
+ {id:"quy-trinh",t:"Quy trình 6 bước",s:"Quy trình thiết kế hệ thống AI nhúng mà môn học yêu cầu.",
+ b:steps([["1","Định nghĩa bài toán, chọn phần cứng"],["2","Thu thập, tiền xử lý dữ liệu"],["3","Thiết kế, huấn luyện mô hình"],["4","Tối ưu hóa mô hình"],["5","Chuyển đổi, triển khai"],["6","Kiểm thử thực tế"]])+`<p>Ánh xạ sang repo: bước 2 → ${L("du-lieu","Dữ liệu")}; bước 3 → ${L("yolo-ft","fine-tune")}; bước 4–5 → ${L("toi-uu","Tối ưu hóa")}; bước 6 → ${L("ket-qua","Kết quả")}.</p>`},
+ {id:"muc-tieu",t:"Tiêu chí mục tiêu",s:"Các giá trị mục tiêu phi chức năng nhóm tự đặt và kết quả đạt được.",
+ b:tbl(["Yêu cầu","Mục tiêu","Kết quả"],[["Thời gian thực","≥ 25 FPS trên CPU","<b class=hl>39–54 FPS</b> toàn hệ thống (INT8)"],["Độ trễ cảnh báo","Trung vị &lt; 1 s","<b class=hl>~0,3 s</b>"],["Hiệu quả lượng tử hóa","INT8 nhỏ và nhanh hơn; mAP@50–95 và Recall sự kiện giảm ≤ ~2 điểm %","<b class=hl>−0,13 điểm %</b> mAP; cảnh báo chênh ~1 điểm %"],["Ổn định","Ghi bằng chứng không làm chậm đáng kể","<b class=hl>Chậm ~4%</b>"],["Riêng tư","Lưu cục bộ, làm mờ mặt trong báo cáo","Đạt"]])}
+]},
+{id:"kien-truc",t:"Kiến trúc hệ thống",s:"Phần tối ưu làm một lần (ngoại tuyến) và phần xử lý trực tuyến trên từng khung hình.",k:[
+ {id:"luong-truc-tuyen",t:"Luồng xử lý trực tuyến",s:"Khung hình → mô hình → ByteTrack → kiểm tra vùng → logic cảnh báo → hiển thị, âm thanh, lưu bằng chứng.",
+ b:PIPE+`<p>Mã: <code>code/core/pipeline.py</code>. Cùng một lõi được dùng cho giao diện, dòng lệnh và các script đánh giá, nên số liệu đánh giá phản ánh đúng hệ thống chạy thật.</p>
+ <p>Thời gian tính theo <b>số thứ tự khung / FPS của video</b>, không theo đồng hồ máy, nên kết quả không đổi khi máy chạy nhanh hay chậm.</p>`},
+ {id:"phan-toi-uu",t:"Phần tối ưu (ngoại tuyến)",s:"Từ một checkpoint ft_v1.pt sinh ra 3 phiên bản để so sánh công bằng.",
+ b:steps([["ft_v1.pt","PyTorch FP32 (mô hình sau fine-tune)"],["ft_v1_fp32_openvino_model","OpenVINO FP32 (định dạng IR .xml + .bin)"],["ft_v1_int8_c300_openvino_model","OpenVINO INT8, PTQ với 300 ảnh hiệu chuẩn"]])+`<p>Vì cả ba có chung trọng số gốc, mọi khác biệt về tốc độ/độ chính xác là do định dạng và lượng tử hóa chứ không do huấn luyện. Lưu ý: tên thư mục phải kết thúc bằng <code>_openvino_model</code> thì Ultralytics mới nạp được.</p>`},
+ {id:"diem-chan",t:"Điểm chân",s:"Vị trí đại diện của người là điểm giữa cạnh dưới khung bao.",
+ b:`<div class="f">p = ( (x1 + x2) / 2 ,  y2 )</div>
+ <p>Với khung bao góc trên trái (x1, y1), góc dưới phải (x2, y2).</p>
+ <h3>Vì sao không dùng tâm hay đầu?</h3>
+ <p>Camera đặt cao nhìn xiên xuống, còn vùng cấm là một khu trên <b>mặt sàn</b>. Người đứng ngoài có thể cúi đầu vào trong đường biên trên ảnh dù chân chưa bước qua; ngược lại người đã bước vào nhưng đầu vẫn ở ngoài đa giác. Chân mới là thứ chạm sàn. Nghiên cứu [3] cũng dùng vị trí chân.</p>
+ <div class="note warn"><b>Hạn chế:</b> người ngồi trên bục (vùng có độ cao) nhưng chân đặt ngoài sẽ bị bỏ sót – xem ${L("truong-hop-kho","trường hợp khó")}.</div>`},
+ {id:"da-giac",t:"Kiểm tra điểm trong đa giác",s:"Phương pháp chiếu tia; OpenCV pointPolygonTest.",
+ b:`<p><b>Chiếu tia (ray casting)</b>: từ p kẻ một tia ngang và đếm số lần cắt cạnh đa giác. Số lần cắt <b>lẻ</b> → trong, <b>chẵn</b> → ngoài.</p>
+ <p>OpenCV <code>pointPolygonTest</code> trả về +1 (trong), 0 (nằm trên cạnh), −1 (ngoài). Hệ thống coi điểm nằm trên cạnh là đã chạm vùng cấm.</p>
+ <p>Một video có thể có nhiều vùng (ví dụ Z1, Z3 ở cửa hàng); mỗi vùng được kiểm tra độc lập.</p>`},
+ {id:"may-trang-thai",t:"Máy trạng thái cảnh báo",s:"Mỗi cặp (ID, vùng) có trạng thái riêng; cần 8 khung liên tiếp để vào và để ra.",
+ b:steps([["NGOÀI VÙNG","Trạng thái ban đầu của mỗi ID"],["Trong vùng ≥ 8 khung liên tiếp","Chuyển sang cảnh báo; khung đầu của chuỗi = thời điểm vào"],["CẢNH BÁO","Báo 1 lần, ghi bằng chứng","al"],["Ngoài vùng ≥ 8 khung liên tiếp","Kết thúc lượt, cập nhật thời điểm ra; quay lại thì tạo lượt mới"]])+
+ `<ul><li><b>N = 8 khung = 0,32 s</b> ở 25 FPS: đủ để lọc dao động vài pixel của khung bao ở sát mép, nhưng ngắn hơn thời gian một người đi xuyên qua vùng. Không chọn vài giây vì người đi nhanh có thể lọt.</li>
+ <li><b>Mất dấu ngắn</b>: ở khung ID bị mất, bộ đếm giữ nguyên để không báo lặp.</li>
+ <li><b>Báo 1 lần mỗi lượt</b>: tránh làm phiền người trực.</li></ul>
+ <p>Mã: <code>code/core/alarm.py</code>. Xem thêm ${L("bo-loc","bộ lọc giảm báo nhầm")}.</p>`},
+ {id:"bo-loc",t:"Bộ lọc giảm báo nhầm",s:"4 bộ lọc thử nghiệm; chọn ngưỡng tin cậy tối thiểu 0,5.",
+ b:`<p>Phần lớn báo nhầm đến từ <b>vật thể bị nhận nhầm là người</b>: khung bao chập chờn, mỗi lần xuất hiện lại nhận ID mới, nên logic coi là người mới đi vào.</p>
+ ${tbl(["Bộ lọc","Cách hoạt động","Giá trị thử"],[["Ngưỡng tin cậy tối thiểu","Khung có độ tin cậy dưới ngưỡng không được tính là trong vùng (coi như mất dấu)","0; 0,35; 0,5"],["Tuổi thọ ID","ID phải tồn tại đủ số khung mới được báo","0; 25; 50"],["ID sinh ra trong vùng","Bỏ qua ID xuất hiện lần đầu ngay trong vùng","tắt/bật"],["Độ dịch chuyển","Điểm chân phải di chuyển tối thiểu (tỷ lệ chiều cao khung) – loại vật đứng yên","0; 0,5; 1,0"]])}
+ <p><b>Cách chọn</b>: lưu kết quả theo dõi một lần rồi mô phỏng lại 54 tổ hợp; <b>chỉ chọn trên 5 video phát triển CAVIAR</b> theo ưu tiên: nhiều lượt đúng nhất → ít báo nhầm nhất → cấu hình đơn giản nhất. Kết quả: chỉ bật ngưỡng 0,5.</p>
+ <p>Tác dụng: ${L("kq-bo-loc","kết quả bộ lọc")}.</p>`},
+ {id:"bang-chung",t:"Lưu bằng chứng (SQLite)",s:"Mỗi lượt vi phạm = 1 dòng trong bảng events + ảnh toàn cảnh, ảnh cắt và clip 6 giây.",
+ b:`<p>Chọn <b>SQLite</b> vì gói gọn trong một tệp <code>events.db</code>, không cần máy chủ, có sẵn trong Python, hợp với thiết bị biên.</p>
+ ${tbl(["Cột","Ý nghĩa"],[["video_id, zone_id, track_id","Video, vùng, ID người vi phạm"],["frame_/t_enter, alert, exit","Khung và thời điểm (giây theo video) vào, cảnh báo, ra"],["confidence, bbox","Độ tin cậy và khung bao lúc cảnh báo"],["model_version","pytorch_fp32 / openvino_fp32 / openvino_int8 – để so sánh ngay trong DB"],["snapshot/crop/clip_path","Đường dẫn tương đối tới ảnh và clip"]])}
+ <ul><li><b>Clip 6 s</b>: 3 s trước + 3 s sau lúc cảnh báo, lấy từ bộ đệm vòng giữ các khung gần nhất.</li>
+ <li><b>Luồng riêng + hàng đợi</b>: luồng video chỉ sao chép khung rồi đi tiếp; lỗi ghi không làm dừng hệ thống. Tốc độ 40,7 → 39,1 FPS (chậm ~4%).</li>
+ <li>25 cảnh báo ≈ 190 MB, phần lớn là clip; có thể tắt lưu clip.</li></ul>`},
+ {id:"ung-dung",t:"Ứng dụng PySide6",s:"Giao diện mở video, vẽ vùng, chọn mô hình, chỉnh ngưỡng, cảnh báo và tra cứu vi phạm.",
+ b:`<p><b>3 luồng song song</b>: giao diện (hiển thị, nhận thao tác) – xử lý video (mô hình + logic) – ghi bằng chứng. Nhờ vậy giao diện không đứng và ghi đĩa không làm chậm xử lý.</p>
+ ${tbl(["Mã","Chức năng"],[["F1","Mở video (mp4, avi, mpg…), tự thu nhỏ về 1280 px ngang"],["F2","Vẽ nhiều vùng đa giác, lưu và tự nạp lại theo video"],["F3","Chọn PyTorch FP32 / OpenVINO FP32 / OpenVINO INT8"],["F4","Hiển thị khung bao, ID, điểm chân"],["F5","AN TOÀN / CẢNH BÁO, tô đỏ, tiếng bíp, báo 1 lần/lượt"],["F6","Chỉnh ngưỡng tin cậy và số khung xác nhận"],["F7","Lưu bằng chứng SQLite + ảnh + clip"],["F8","Xem danh sách, ảnh, clip, xuất CSV"]])}
+ <p>Chạy: <code>python code/app/gui.py</code>. Mặc định INT8, ngưỡng 0,50, xác nhận 8 khung. Trên video cửa hàng 2K đạt ~48–54 FPS.</p>`}
+]},
+{id:"mo-hinh",t:"Các mô hình",s:"Một kiến trúc YOLO11n với nhiều phiên bản, cộng ByteTrack để theo dõi và YOLO11x chỉ để gán nhãn.",
+b:`${tbl(["Mô hình","Vai trò"],[["YOLO11n gốc (COCO)","Mốc so sánh, chưa fine-tune"],["YOLO11n fine-tune (ft_v1.pt)","Mô hình chính, PyTorch FP32"],["OpenVINO FP32","Cùng trọng số, đổi định dạng"],["<b>OpenVINO INT8 (300 ảnh)</b>","Bản lượng tử hóa, mặc định trong app"],["INT8 100/500 ảnh, bản 416","Thử nghiệm phụ"],["YOLO11x","Chỉ gán nhãn bán tự động"]])}<p>ByteTrack là thuật toán theo dõi, không phải mô hình được huấn luyện.</p>`,k:[
+ {id:"yolo11",t:"YOLO11 và lý do chọn bản n",s:"Bộ phát hiện một giai đoạn, không hộp neo; bản n nhỏ nhất, hợp với CPU biên.",
+ b:`<h3>Cấu tạo</h3><ul><li>Ảnh được co và đệm viền về <b>640 × 640</b>.</li><li><b>Backbone</b>: các lớp tích chập trích đặc trưng nhiều mức (khối C3k2 giảm chi phí, SPPF gom ngữ cảnh, C2PSA có cơ chế chú ý không gian).</li><li><b>Neck</b>: trộn đặc trưng các mức để bắt cả vật lớn và nhỏ.</li><li><b>Head</b>: dự đoán trực tiếp khung bao + điểm tin cậy ở 3 tỷ lệ (bước 8, 16, 32), <b>không dùng hộp neo</b>.</li><li><b>NMS</b> giữ khung tin cậy cao nhất, bỏ khung trùng; khung dưới ngưỡng tin cậy (mặc định 0,25) bị loại.</li></ul>
+ <h3>Vì sao chọn YOLO11n</h3>${bars([["YOLO11n",6.5,"6,5 GFLOPs · 2,6 M"],["YOLO11s",21.5,"21,5 · 9,4 M"],["YOLO11m",68,"68,0 · 20,1 M"],["YOLO11l",86.9,"86,9 · 25,3 M"],["YOLO11x",194.9,"194,9 · 56,9 M"]])}
+ <p>Ít tham số và phép tính nhất (mAP COCO 39,5 so với 54,7 của bản x) → phù hợp chạy CPU thiết bị biên. Đã học sẵn lớp người từ COCO nên fine-tune cần ít dữ liệu (học chuyển giao).</p>`},
+ {id:"yolo-goc",t:"YOLO11n gốc (COCO)",s:"Mốc so sánh: tốt trên ảnh chụp ngang nhưng gần như mù ở góc nhìn từ trên xuống.",
+ b:`<p>Trên ảnh test: mAP@50 = 0,549, mAP@50–95 = 0,319.</p><p>Trên video CAVIAR: chỉ báo đúng <b>2/33</b> lượt, 20 lần báo nhầm, độ trễ trung vị 3,7 s; tập kiểm thử 0/14.</p>
+ <h3>Vì sao thất bại</h3><ul><li>Camera CAVIAR nhìn gần như thẳng từ trên xuống, người chỉ cao <b>20–45 pixel</b> và hình dáng khác hẳn ảnh chụp ngang – kể cả hạ ngưỡng xuống 0,05 cũng không thấy.</li><li>18/22 cảnh báo nằm ở cùng chỗ: mô hình nhận nhầm khu quầy/sofa là người, khung bao chập chờn và mỗi lần lại nhận ID mới.</li></ul>`},
+ {id:"yolo-ft",t:"YOLO11n fine-tune (ft_v1)",s:"Huấn luyện tiếp trên Human Dataset + 1.412 khung CAVIAR; 50 epoch, ảnh 640.",
+ b:tbl(["Tham số","Giá trị"],[["Khởi tạo","Trọng số COCO, <b>giữ đủ 80 tên lớp</b> (lớp 0 = người)"],["Epoch","50 (dừng sớm nếu 15 epoch không cải thiện)"],["Ảnh, batch","640 × 640, batch 16"],["Tối ưu","Ultralytics tự chọn (MuSGD, lr 0,01, momentum 0,9)"],["Độ chính xác","AMP (FP16/FP32 hỗn hợp)"],["Tăng cường","Mosaic (tắt 10 epoch cuối), lật ngang, HSV, co giãn, dịch"],["Thời gian","~2,5 giờ trên RTX 3050 Ti (~3 phút/epoch)"]])+
+ `<div class="note warn"><b>Bài học quan trọng:</b> nếu khai báo dataset chỉ 1 lớp, thư viện khởi tạo lại phần phân loại ngẫu nhiên → mô hình quên cách nhận người, mAP gần 0 sau epoch đầu. Giữ 80 lớp COCO thì chuyển được 499/499 tham số, mAP@50 đạt 0,40 chỉ sau 1 epoch thử.</div>
+ <p>Checkpoint tốt nhất ~epoch 40: mAP@50 = 0,607, mAP@50–95 = 0,345 trên tập kiểm định. Trên tập test ảnh: 0,604 / 0,345. Xem ${L("kq-anh","kết quả trên ảnh")}.</p>`},
+ {id:"ba-phien-ban",t:"3 phiên bản triển khai",s:"PyTorch FP32, OpenVINO FP32, OpenVINO INT8 – cùng trọng số, khác định dạng và độ chính xác số.",
+ b:tbl(["Phiên bản","Ưu điểm","Nhược điểm"],[["PyTorch FP32","Dùng trực tiếp sau huấn luyện, chạy được GPU; tệp nhỏ (5,3 MB, lưu FP16)","Chậm nhất trên CPU (80 ms), RAM ~550 MB"],["OpenVINO FP32","Nhanh hơn PyTorch ~2,7×, RAM ~115 MB, độ chính xác y hệt","Tệp lớn nhất (10,4 MB)"],["<b>OpenVINO INT8</b>","<b>Nhanh nhất (14 ms), nhỏ nhất (3,3 MB)</b>, chất lượng gần như giữ nguyên","Độ tin cậy dịch nhẹ → có thể khác FP32 ở ca sát ngưỡng/sát mép"]])+
+ `<p>Kết luận: dùng INT8 làm mặc định. Số liệu: ${L("kq-int8-tocdo","tốc độ, dung lượng, RAM")}.</p>`},
+ {id:"bytetrack",t:"ByteTrack",s:"Thuật toán theo dõi gán ID cố định cho mỗi người; ghép hai lần để giữ người bị che khuất.",
+ b:`<ol><li><b>Bộ lọc Kalman</b> dự đoán vị trí khung bao của mỗi người ở khung kế tiếp.</li><li>Ghép phát hiện mới với dự đoán theo <b>IoU</b> bằng <b>thuật toán Hungary</b>.</li><li><b>Lần ghép 1</b>: chỉ các khung tin cậy cao.</li><li><b>Lần ghép 2</b>: khung tin cậy thấp ghép với những người chưa được ghép – thường là người bị che một phần.</li><li>Khung tin cậy cao không ghép được → người mới. Không ghép được 30 khung liên tiếp → xóa.</li></ol>
+ <p><b>Vì sao chọn</b>: giữ ID tốt khi bị che khuất, có sẵn trong Ultralytics, đủ nhanh cho CPU.</p>
+ <div class="note warn"><b>Đổi ID</b>: khi mất dấu lâu, cùng một người có thể nhận ID mới; nếu xảy ra trong vùng cấm sẽ sinh cảnh báo lặp. Ở cảnh đông của cửa hàng có tới 400–600 ID mỗi video.</div>`},
+ {id:"yolo11x",t:"YOLO11x (chỉ để gán nhãn)",s:"Mô hình lớn nhất, dùng gợi ý nhãn cho vùng Z3 đông người và làm mờ mặt; không chạy trong hệ thống.",
+ b:`<p>YOLO11x + ByteTrack đưa ra các lượt vào gợi ý ở vùng Z3; nhóm xem lại bằng ảnh ghép 0,5 s/ô, gộp lượt bị đổi ID, loại lượt sai (ví dụ em bé được bế).</p><p><b>Vì sao không gây thiên lệch</b>: YOLO11x khác hoàn toàn YOLO11n được đánh giá, nên nhãn không “nghiêng” về phía mô hình cần chấm.</p>`}
+]},
+{id:"toi-uu",t:"Tối ưu hóa và lượng tử hóa",s:"Edge AI, lượng tử hóa INT8, PTQ với OpenVINO + NNCF, tập hiệu chuẩn và kích thước ảnh.",k:[
+ {id:"edge-ai",t:"Vì sao chạy tại biên",s:"Độ trễ thấp, tiết kiệm băng thông, riêng tư, chạy được khi mất mạng.",
+ b:`<ol><li><b>Độ trễ thấp</b>: cảnh báo cần trong ~1 s; gửi video lên đám mây phụ thuộc đường truyền.</li><li><b>Băng thông</b>: chỉ gửi sự kiện thay vì cả luồng video.</li><li><b>Riêng tư</b>: hình ảnh không rời hệ thống tại chỗ.</li><li><b>Hoạt động khi mất mạng</b>.</li></ol><p>Đổi lại, thiết bị biên thường không có GPU rời, RAM và điện hạn chế → mô hình phải được tối ưu. Vì vậy mọi phép đo và so sánh FP32/INT8 đều trên CPU, giới hạn 4 luồng để giống máy nhúng 4 nhân.</p>`},
+ {id:"luong-tu-hoa",t:"Lượng tử hóa là gì",s:"Biểu diễn trọng số và giá trị kích hoạt bằng số nguyên 8 bit thay cho số thực 32 bit.",
+ b:`<p>Lượng tử hóa affine ánh xạ số thực x sang số nguyên q:</p><div class="f">q = clamp( round(x / s) + z , −128 , 127 )</div><div class="f">s = (β − α) / (q_max − q_min) ,   z = q_min − round(α / s)</div>
+ <p><b>s</b> (scale) là bước nhảy, <b>z</b> (zero-point) là số nguyên ứng với 0 thực; [α, β] là khoảng giá trị thực được chọn. Khôi phục gần đúng: x̂ = s · (q − z).</p>
+ <h3>Hai loại sai số</h3><ul><li>Khoảng [α, β] <b>rộng</b> → giá trị nhỏ bị làm tròn thô (sai số làm tròn).</li><li>Khoảng <b>hẹp</b> → giá trị ngoài khoảng bị cắt (clipping).</li></ul>
+ <h3>Lợi ích</h3><ul><li>Dung lượng trọng số giảm ~4 lần.</li><li>CPU Intel có tập lệnh <b>AVX2 / VNNI</b> làm nhiều phép nhân–cộng 8 bit cùng lúc → tích chập INT8 nhanh hơn FP32.</li></ul>
+ <p>Trọng số thường lượng tử hóa đối xứng (z = 0) và tính s riêng cho từng kênh (per-channel) để giảm sai số.</p>`},
+ {id:"ptq-qat",t:"PTQ và QAT",s:"Nhóm chọn PTQ: nhanh, không cần GPU, không cần nhãn.",
+ b:tbl(["Tiêu chí","PTQ (đã dùng)","QAT (hướng mở rộng)"],[["Dữ liệu","Vài trăm ảnh hiệu chuẩn, không cần nhãn","Toàn bộ tập huấn luyện có nhãn"],["Huấn luyện lại","Không","Có (vài epoch)"],["Thời gian","Vài phút trên CPU","Vài giờ trên GPU"],["Độ chính xác","Có thể giảm nhẹ","Thường sát FP32 hơn"]])+
+ `<p><b>PTQ</b> (Post-Training Quantization): cho tập ảnh hiệu chuẩn chạy qua mạng để thống kê khoảng giá trị kích hoạt rồi chèn nút lượng tử hóa. <b>QAT</b> (Quantization-Aware Training): chèn phép lượng tử giả trong lúc huấn luyện để mạng tự thích nghi. Theo Krishnamoorthi [13], PTQ 8 bit thường chỉ làm giảm ~2% → cơ sở cho tiêu chí “≤ 2 điểm %”.</p>`},
+ {id:"openvino-nncf",t:"OpenVINO và NNCF",s:"OpenVINO chạy mô hình tối ưu trên phần cứng Intel; NNCF là thư viện nén thực hiện PTQ.",
+ b:`<ul><li><b>OpenVINO</b>: chuyển mô hình sang định dạng IR (<code>.xml</code> cấu trúc + <code>.bin</code> trọng số); khi nạp, tự gộp lớp và chọn hàm tính tối ưu cho tập lệnh CPU, hỗ trợ trực tiếp INT8. Chế độ <b>LATENCY</b> ưu tiên thời gian từng khung – hợp video thời gian thực.</li>
+ <li><b>NNCF</b>: hàm PTQ nhận mô hình + tập hiệu chuẩn (mặc định 300 mẫu). Cấu hình <b>MIXED</b>: trọng số đối xứng, kích hoạt bất đối xứng.</li>
+ <li>Ultralytics giữ <b>phần hậu xử lý tọa độ ở dạng số thực</b> để tránh sai số lớn ở tọa độ khung bao.</li></ul>
+ <p>Mã: <code>code/optimize/export_openvino.py</code>, đo tốc độ <code>bench.py</code>.</p>`},
+ {id:"hieu-chuan",t:"Tập hiệu chuẩn 100/300/500",s:"Số ảnh hiệu chuẩn gần như không ảnh hưởng; chọn 300 (mặc định NNCF).",
+ b:`<ul><li>Ảnh lấy ngẫu nhiên (seed 42) từ <b>tập kiểm định</b> gộp, không đụng tập test. Tập nhỏ nằm trong tập lớn.</li><li>Tập 300 ảnh gồm 286 ảnh Human Dataset + 14 khung CAVIAR.</li></ul>
+ <div class="note warn"><b>Phát hiện lỗi:</b> tham số <code>fraction</code> của Ultralytics chỉ lấy N ảnh đầu theo thứ tự tệp (không ngẫu nhiên) → tập hiệu chuẩn chỉ một nguồn. Nhóm tự tạo danh sách ngẫu nhiên rồi truyền vào.</div>
+ ${tbl(["Mô hình","mAP@50","mAP@50–95","Δ"],[["OpenVINO FP32","0,6041","0,3445","–"],["INT8, 100 ảnh","0,6022","0,3425","−0,20"],["<b>INT8, 300 ảnh</b>","0,6028","0,3432","<b>−0,13</b>"],["INT8, 500 ảnh","0,6019","0,3429","−0,16"]])}`},
+ {id:"kich-thuoc-anh",t:"Ảnh đầu vào 640 hay 416",s:"416 nhanh hơn 1,75× nhưng mất ~3,5 điểm mAP và bỏ sót người nhỏ → giữ 640.",
+ b:tbl(["Phiên bản","mAP@50–95","ms (trung vị)","CAVIAR test","Cửa hàng (ng. 0,5)"],[["FP32, 640","0,345","30,0","14/14","43/63"],["<b>INT8, 640</b>","0,343","<b>14,0</b>","14/14","43/63"],["FP32, 416","0,310","18,5","13/14","22/63"],["INT8, 416","0,309","8,0","13/14","24/63"]])+
+ `<p><b>Kết luận</b>: với bài toán này, <b>lượng tử hóa INT8 là cách tăng tốc ít hại chất lượng hơn giảm kích thước ảnh</b>. 416 chỉ nên dùng khi thiết bị yếu hơn nhiều.</p>`},
+ {id:"do-toc-do",t:"Cách đo tốc độ",s:"Đo có kiểm soát: 295 khung nạp sẵn, khởi động 30 lần, mỗi phiên bản một tiến trình, CPU 4 luồng.",
+ b:`<ul><li>295 khung (150 CAVIAR test + 145 cửa hàng) nạp sẵn vào RAM, batch 1, đầu vào 640 × 640.</li><li>Chạy khởi động 30 lần trước khi đo; mỗi phiên bản ở tiến trình riêng; cắm sạc, chế độ hiệu năng cao.</li><li>Chỉ tính thời gian mô hình trên dữ liệu đã tiền xử lý, để so sánh công bằng.</li><li><b>Vì sao 4 luồng</b>: i7-12700H có nhân P và E; dùng hết luồng thì kết quả dao động mạnh (FP32 từ 26,4 đến 38,4 ms), 4 luồng thì hai lần đo gần trùng (14,0 / 14,1 ms với INT8).</li><li>Báo cả <b>trung vị</b> và <b>p95</b> – xem ${L("hieu-nang","chỉ số hiệu năng")}.</li></ul>`}
+]},
+{id:"du-lieu",t:"Dữ liệu",s:"Human Dataset để huấn luyện và đo mAP; CAVIAR và video cửa hàng để đánh giá cảnh báo.",k:[
+ {id:"human-dataset",t:"Human Dataset (Kaggle)",s:"17.754 ảnh, nhãn YOLO lớp người; nhóm làm sạch và tách lại tập test.",
+ b:`<p>Gốc: 13.754 train + 4.000 val, 73.046 khung bao, <b>không có tập test</b>. Nhóm kiểm tra toàn bộ và phát hiện:</p><ul><li><b>111 ảnh val trùng hoàn toàn</b> với ảnh train.</li><li>Nhãn kiểu Open Images có khung bao trùm cả nhóm người, hoặc gán cho tranh, tượng.</li><li>~15% khung bao chạm cạnh dưới ảnh (có thể mất chân).</li></ul>
+ ${tbl(["Tập","Số ảnh","Ghi chú"],[["Huấn luyện","13.754","Giữ nguyên"],["Kiểm định","1.944","Nửa val gốc sau khi loại trùng"],["Kiểm thử","1.945","Nửa còn lại, 7.964 người; chỉ đánh giá cuối"],["Đã loại","111","Chuyển sang thư mục riêng, không xóa"]])}
+ <p>Vì nhãn có hạn chế, nhóm đánh giá cảnh báo bằng video có nhãn sự kiện thay vì chỉ dựa vào mAP.</p>`},
+ {id:"caviar",t:"Video CAVIAR",s:"10 video sảnh, camera nhìn từ trên xuống, có nhãn khung bao và ID gốc; 33 lượt vào vùng A.",
+ b:`<p>384 × 288, 25 FPS, 8.844 khung (~5,9 phút), của Đại học Edinburgh. <b>Vùng cấm A</b> là khu quầy và sofa bên trái sảnh, dùng chung cho cả 10 video.</p>
+ <p>Nhãn sự kiện tạo tự động từ khung bao gốc theo đúng quy tắc 8 khung: <b>33 lượt vào</b> và 6 ca đi sát mép nhưng không vào.</p>
+ ${tbl(["Tập","Video","Lượt vào (sát mép)"],[["Phát triển","Browse1, Browse2, Meet_Crowd, Meet_WalkSplit, Walk1","19 (3)"],["Kiểm thử","Browse3, Browse4, Meet_WalkTogether1, Walk2, Walk3","14 (3)"]])}
+ <p>Tập phát triển dùng để trích dữ liệu huấn luyện và chọn tham số; tập kiểm thử <b>chỉ</b> dùng để đánh giá cuối – tránh “học tủ”.</p>`},
+ {id:"cua-hang",t:"Video cửa hàng giày",s:"2 video camera thật 2K, rất đông người; dùng để kiểm tra khả năng tổng quát sang cảnh mới.",
+ b:`<p>2560 × 1440, 25 FPS, H.265, ~10,4 phút, góc chéo từ trên cao, trung bình 7–8 người/khung. Xử lý sau khi thu nhỏ về 1280 × 720.</p><ul><li><b>Z1</b> – bục trưng bày (không được bước/ngồi lên): gán tay, 2 lượt (Video2).</li><li><b>Z3</b> – đoạn lối đi giả lập lối thoát hiểm: gán bán tự động bằng ${L("yolo11x","YOLO11x")} rồi xem lại, 61 lượt.</li></ul>
+ <p>Tổng <b>63 lượt</b>. Chỉ dùng để kiểm thử, không huấn luyện hay chỉnh tham số. Công cụ gán nhãn: <code>code/labeling/label_tool.py</code> (E = vào, X = ra).</p>`},
+ {id:"du-lieu-bo-sung",t:"Dữ liệu bổ sung cho fine-tune",s:"1.412 khung CAVIAR góc nhìn từ trên xuống để mô hình học thấy người nhỏ.",
+ b:`<ul><li>1.412 khung (3.032 người) từ 4 video phát triển, lấy 1 khung mỗi 2 khung, nhãn từ khung bao gốc CAVIAR.</li><li>119 khung Walk1 làm dữ liệu kiểm định.</li><li>Loại khung bao &lt; 6 pixel (nhãn lỗi).</li></ul><p>Lý do: Human Dataset chủ yếu ảnh chụp ngang, còn CAVIAR nhìn từ trên xuống và người chỉ cao 20–45 pixel – xem ${L("yolo-goc","vì sao mô hình gốc thất bại")}.</p>`}
+]},
+{id:"chi-so",t:"Chỉ số đánh giá",s:"Ba cấp: mô hình (trên ảnh), hệ thống (theo sự kiện), hiệu năng.",
+b:tbl(["Cấp","Chỉ số","Trả lời câu hỏi"],[["Mô hình","Precision, Recall, mAP@50, mAP@50–95","Phát hiện người trên từng ảnh tốt đến đâu?"],["Hệ thống","Lượt đúng, bỏ sót, báo nhầm, báo nhầm/giờ","Có báo đúng các lượt xâm nhập không?"],["Hệ thống","Độ trễ cảnh báo","Báo chậm bao lâu?"],["Hiệu năng","MB, ms (trung vị, p95), FPS, RAM","Có hợp với thiết bị biên không?"]]),k:[
+ {id:"iou",t:"IoU",s:"Độ chồng lấn giữa khung dự đoán và khung chuẩn.",
+ b:`<div class="f">IoU = diện tích(giao) / diện tích(hợp)</div><p>IoU = 1 là trùng khít, 0 là không chạm nhau. Một khung dự đoán được tính là đúng nếu IoU với một khung chuẩn chưa được ghép ≥ ngưỡng (ví dụ 0,5). IoU cũng là thước đo ByteTrack dùng để ghép người giữa các khung.</p>`},
+ {id:"tp-fp-fn",t:"TP, FP, FN",s:"Phát hiện đúng, báo nhầm, bỏ sót.",
+ b:tbl(["Ký hiệu","Tên","Ví dụ trong đồ án"],[["TP","True Positive – đúng","Khung bao trùng một người thật"],["FP","False Positive – báo nhầm","Quần áo treo bị nhận là người"],["FN","False Negative – bỏ sót","Người nhỏ ở xa không được phát hiện"]])+`<p>Ở cấp hệ thống, khái niệm tương tự áp dụng cho <b>lượt xâm nhập</b> thay vì khung bao – xem ${L("su-kien","chỉ số theo sự kiện")}.</p>`},
+ {id:"precision-recall",t:"Precision và Recall",s:"Precision: báo ra thì đúng bao nhiêu. Recall: người thật thì tìm được bao nhiêu.",
+ b:`<div class="f">Precision = TP / (TP + FP)     Recall = TP / (TP + FN)</div>
+ <ul><li><b>Precision</b> – ví dụ mô hình báo 10 khung, 8 khung là người thật → P = 0,8. Cao = ít báo nhầm.</li><li><b>Recall</b> – có 10 người thật, tìm được 7 → R = 0,7. Cao = ít bỏ sót.</li></ul>
+ <h3>Sự đánh đổi qua ngưỡng tin cậy</h3><p>Tăng ngưỡng → chỉ giữ khung chắc chắn → Precision tăng, Recall giảm. Đây chính là điều xảy ra ở cửa hàng giày: ngưỡng 0,5 đưa Precision sự kiện từ 0,593 lên 0,955 nhưng Recall từ 0,857 xuống 0,667 (${L("kq-cua-hang","xem bảng")}).</p>`},
+ {id:"map",t:"AP, mAP@50, mAP@50–95",s:"Gộp Precision–Recall ở mọi ngưỡng tin cậy thành một con số; @50–95 khắt khe hơn về vị trí.",
+ b:`<ul><li><b>AP</b>: diện tích dưới đường cong Precision–Recall khi quét ngưỡng tin cậy – không phụ thuộc một ngưỡng cụ thể.</li><li><b>mAP</b>: trung bình AP các lớp. Đồ án chỉ có lớp người nên mAP = AP.</li><li><b>mAP@50</b>: tính với ngưỡng IoU 0,5 – khung chỉ cần chồng một nửa là đúng.</li><li><b>mAP@50–95</b>: trung bình AP ở 10 ngưỡng IoU 0,50; 0,55; …; 0,95 – đòi khung bao khớp vị trí chính xác, nên luôn thấp hơn.</li></ul>
+ <p>Trong đồ án: mAP@50–95 là chỉ số chính để xem INT8 có làm “lệch” khung bao không (0,3445 → 0,3432).</p>
+ <div class="note">Vì sao mAP của nhóm (0,604) thấp hơn [2] (~0,9)? Nhãn Human Dataset có khung trùm nhóm người, gán cho tranh/tượng, và tập test do nhóm tự tách nên không so trực tiếp được.</div>`},
+ {id:"su-kien",t:"Chỉ số theo sự kiện",s:"Đơn vị đánh giá là một lượt xâm nhập: báo đúng, bỏ sót, báo nhầm, báo nhầm mỗi giờ.",
+ b:`<p>Một <b>lượt xâm nhập</b> = một người đi từ ngoài vào trong vùng cấm. Từ việc ghép cảnh báo với nhãn chuẩn, nhóm tính:</p><ul><li><b>Số lượt báo đúng / tổng lượt chuẩn</b> (ví dụ 14/14) – chính là Recall theo sự kiện.</li><li><b>Số lượt bỏ sót</b>.</li><li><b>Số lần báo nhầm</b> – cảnh báo không khớp lượt nào; Precision theo sự kiện = đúng / (đúng + nhầm).</li><li><b>Báo nhầm mỗi giờ</b> – đo mức “làm phiền” người trực (cửa hàng: 217/giờ khi không lọc, 11,7/giờ với ngưỡng 0,5).</li></ul>
+ <p>Đây là điểm khác biệt chính của đồ án so với các nghiên cứu trước. Quy tắc ghép: ${L("ghep-su-kien","xem tại đây")}.</p>`},
+ {id:"do-tre",t:"Độ trễ cảnh báo",s:"Thời gian từ lúc người thật sự vào vùng đến lúc hệ thống báo.",
+ b:`<div class="f">Độ trễ = (f_alert − f_enter) / FPS   (giây)</div><p>f_alert: khung phát cảnh báo; f_enter: khung đầu tiên người vào vùng theo nhãn chuẩn. Báo cáo dùng <b>trung vị</b>.</p><p>Mức sàn lý thuyết ≈ 8 khung / 25 FPS = 0,32 s. Kiểm tra bằng khung bao chuẩn cho 0,28 s; mô hình fine-tune đạt ~0,28–0,34 s; mô hình gốc 3,7 s (vì phát hiện chập chờn).</p>`},
+ {id:"hieu-nang",t:"Chỉ số hiệu năng",s:"Dung lượng, thời gian suy luận (trung vị, p95), FPS, RAM.",
+ b:`<ul><li><b>Dung lượng (MB)</b>: kích thước tệp mô hình – quan trọng với bộ nhớ lưu trữ thiết bị biên.</li><li><b>Thời gian suy luận (ms/khung)</b>: báo <b>trung vị</b> (khung điển hình) và <b>p95</b> (95% khung nhanh hơn giá trị này – cho biết độ ổn định, các khung “xấu”).</li><li><b>FPS</b> = 1000 / ms. Video 25 FPS → hệ thống phải ≥ 25 FPS mới là thời gian thực. 14 ms ≈ 71 FPS.</li><li><b>RAM</b>: bộ nhớ mô hình chiếm khi chạy (PyTorch ~550 MB, OpenVINO ~100–115 MB).</li></ul>
+ <p>Lưu ý: FPS của mô hình (71) khác FPS toàn hệ thống (39–54) vì toàn hệ thống còn giải mã video 2K, theo dõi, vẽ, lưu bằng chứng.</p>`},
+ {id:"ghep-su-kien",t:"Quy tắc ghép cảnh báo với nhãn",s:"Cảnh báo khớp một lượt nếu đúng thời gian và đúng người; mỗi bên ghép tối đa một lần.",
+ b:`<ul><li><b>CAVIAR</b>: khớp nếu f_alert trong khoảng [vào − 25 khung, ra + 12 khung] <b>và</b> điểm chân nằm trong khung bao chuẩn của đúng người đó (nới 15 px). Ưu tiên cặp gần thời gian nhất.</li><li><b>Cửa hàng</b>: không có khung bao chuẩn → chỉ ghép theo vùng + thời gian (dễ dãi hơn khi nhiều người cùng trong vùng).</li></ul>
+ <div class="note"><b>Kiểm chứng bộ chấm</b>: đưa chính khung bao chuẩn CAVIAR vào logic cảnh báo → 33/33 đúng, 0 nhầm, trễ 0,28 s. Vậy logic và bộ chấm đúng; mọi sai lệch sau đó là do mô hình phát hiện.</div>`}
+]},
+{id:"ket-qua",t:"Kết quả thực nghiệm",s:"Mô hình trên ảnh, cảnh báo trên CAVIAR và cửa hàng, bộ lọc, INT8, toàn hệ thống.",k:[
+ {id:"kq-anh",t:"Phát hiện người trên ảnh",s:"Fine-tune tăng mAP@50 từ 0,549 lên 0,604 trên 1.945 ảnh test.",
+ b:tbl(["Mô hình","Precision","Recall","mAP@50","mAP@50–95"],[["YOLO11n gốc","0,647","0,527","0,549","0,319"],["Sau fine-tune","0,671","0,554","<b>0,604</b>","<b>0,345</b>"],["Chênh lệch (điểm %)","+2,4","+2,7","+5,5","+2,6"]])+`<p>Mức tăng nhỏ vì mô hình COCO vốn đã nhận người khá tốt trên ảnh chụp ngang. Khác biệt thật nằm ở ${L("kq-caviar","cấp cảnh báo")}.</p>`},
+ {id:"kq-caviar",t:"Cảnh báo trên CAVIAR",s:"Từ 2/33 lên 32/33 lượt đúng; tập kiểm thử 14/14, 0 báo nhầm với ngưỡng 0,5.",
+ b:bars([["YOLO11n gốc",2,"2/33"],["Sau fine-tune",32,"32/33"],["Khung bao chuẩn",33,"33/33"]],{max:33})+
+ tbl(["Cấu hình","Phát triển (19)","Kiểm thử (14)","Trễ trung vị"],[["Khung bao chuẩn","19/19, 0 nhầm","14/14, 0 nhầm","0,28 s"],["YOLO11n gốc","2/19, 10 nhầm","0/14, 10 nhầm","3,7 s"],["Sau fine-tune","18/19, 5 nhầm","14/14, 1 nhầm","0,28 s"],["<b>+ ngưỡng 0,5</b>","18/19, 3 nhầm","<b>14/14, 0 nhầm</b>","0,34 s"]])+
+ `<p><b>Bài học</b>: mAP chỉ tăng vài điểm nhưng lượt báo đúng tăng từ 2 lên 32 – nhờ bổ sung ${L("du-lieu-bo-sung","dữ liệu góc nhìn từ trên xuống")}.</p>`},
+ {id:"kq-cua-hang",t:"Cảnh báo trên video cửa hàng",s:"Cảnh mới: Z3 báo được ~87–90% lượt, nhưng Z1 báo nhầm nhiều vì quần áo treo.",
+ b:tbl(["Mô hình","Z1 đúng/2, nhầm","Z3 đúng/61, nhầm","Recall / Precision","Nhầm/giờ"],[["YOLO11n gốc","2, 27","55, 8","0,905 / 0,620","205"],["Sau fine-tune","1, 27","53, 10","0,857 / 0,593","217"],["+ ngưỡng 0,5","–","–","0,667 / <b>0,955</b>","<b>11,7</b>"]])+
+ `<ul><li>Fine-tune <b>không</b> giúp ở đây: dữ liệu bổ sung chỉ có góc nhìn thẳng từ trên xuống của CAVIAR, còn camera cửa hàng nhìn chéo, người lớn hơn → giới hạn của fine-tune bằng một cảnh duy nhất.</li><li>Báo nhầm Z1: quần áo treo sau bục bị nhận là người, cạnh dưới khung rơi đúng mặt bục → điểm chân trong vùng; khung chập chờn đổi ID nên báo lặp.</li></ul>`},
+ {id:"kq-bo-loc",t:"Hiệu quả bộ lọc",s:"Ngưỡng 0,5: báo nhầm ở cửa hàng 37 → 2, nhưng lượt đúng 54 → 42.",
+ b:tbl(["Bộ lọc","CAVIAR dev","CAVIAR test","Cửa hàng"],[["Không lọc","18 / 5","14 / 1","54 / 37"],["Ngưỡng 0,35","18 / 4","14 / 1","51 / 15"],["<b>Ngưỡng 0,5 (chọn)</b>","18 / 3","14 / 0","42 / 2"],["Bỏ ID sinh trong vùng","15 / 1","10 / 0","47 / 4"],["Tuổi thọ ID 25","17 / 4","13 / 1","51 / 29"],["Dịch chuyển 0,5","17 / 2","13 / 0","46 / 2"]])+
+ `<p class="hint">Định dạng: lượt đúng / số lần báo nhầm.</p><ul><li>“Bỏ ID sinh trong vùng” mất lượt thật vì có người bị đổi ID đúng lúc bước vào.</li><li>“Tuổi thọ ID” gần như vô tác dụng vì khung nhận nhầm tồn tại khá lâu.</li><li>Quét ngưỡng 0,25 → 0,7 ở cửa hàng: báo nhầm 37 → 0 nhưng lượt đúng 54 → 9; ~0,4 là cân bằng (49 đúng, 6 nhầm). Vì điểm cân bằng tùy cảnh nên app để ngưỡng là thanh trượt.</li></ul>`},
+ {id:"kq-int8-chinhxac",t:"INT8: độ chính xác",s:"OpenVINO FP32 trùng PyTorch; INT8 chỉ giảm 0,13 điểm % mAP@50–95.",
+ b:bars([["OpenVINO FP32",34.45,"0,3445"],["INT8 · 100",34.25,"0,3425"],["INT8 · 300",34.32,"0,3432"],["INT8 · 500",34.29,"0,3429"]],{max:36})+
+ `<p>Chuyển sang OpenVINO không làm sai lệch mô hình (0,3445 so với 0,345 của PyTorch). Số ảnh hiệu chuẩn 100–500 chênh &lt; 0,1 điểm %. Chi tiết: ${L("hieu-chuan","tập hiệu chuẩn")}.</p>`},
+ {id:"kq-int8-tocdo",t:"INT8: tốc độ, dung lượng, RAM",s:"14,0 ms/khung (~71 FPS), nhanh hơn FP32 2,15× và PyTorch 5,7×; tệp 3,3 MB.",
+ b:`<h3>Thời gian mỗi khung (CPU 4 luồng, trung vị)</h3>${bars([["PyTorch FP32",80.3,"80,3 ms",1],["OpenVINO FP32",30,"30,0 ms"],["OpenVINO INT8",14,"14,0 ms"]])}
+ ${tbl(["Phiên bản","Dung lượng","Trung vị / p95 (ms)","Tất cả luồng (ms)","RAM"],[["PyTorch FP32","5,3 MB","80,3 / 88,9","79,5–80,6","~550 MB"],["OpenVINO FP32","10,4 MB","30,0 / 35,2","26,4–38,4","~115 MB"],["<b>OpenVINO INT8</b>","<b>3,3 MB</b>","<b>14,0 / 16,0</b>","12,2–17,6","~100 MB"]])}
+ <p>PyTorch nhỏ hơn OpenVINO FP32 vì tệp .pt lưu trọng số dạng FP16. Cách đo: ${L("do-toc-do","xem tại đây")}.</p>`},
+ {id:"kq-int8-canhbao",t:"INT8: chất lượng cảnh báo",s:"Trên 96 lượt của 12 video: INT8 74 đúng, OpenVINO FP32 75 đúng.",
+ b:tbl(["Phiên bản","Lọc","CAVIAR dev (19)","CAVIAR test (14)","Cửa hàng (63)"],[["PyTorch FP32","không","18 / 5","14 / 1","54 / 37"],["PyTorch FP32","0,5","18 / 3","14 / 0","42 / 2"],["OpenVINO FP32","không","18 / 5","14 / 0","53 / 39"],["OpenVINO FP32","0,5","18 / 2","14 / 0","43 / 2"],["OpenVINO INT8","không","18 / 6","14 / 1","56 / 39"],["OpenVINO INT8","0,5","18 / 4","13 / 0","43 / 3"]])+
+ `<ul><li>Với ngưỡng 0,5, INT8 sót thêm 1 lượt ở Walk2 – một lượt sát mép cửa: lượng tử hóa làm độ tin cậy dịch nhẹ xuống dưới 0,5.</li><li>Dò ngưỡng riêng (chỉ trên tập dev): FP32 chọn 0,50, INT8 chọn 0,55. Lượt Walk2 chỉ được báo khi ngưỡng ≤ 0,45 – nhóm <b>không</b> chọn 0,45 vì như vậy là dựa vào tập test.</li><li>Ở ngưỡng 0,40, INT8 trên cửa hàng còn báo nhầm ít hơn FP32 (4 so với 7) với cùng 51 lượt đúng → độ tin cậy dịch nhẹ nhưng không xấu đi có hệ thống.</li></ul>`},
+ {id:"kq-he-thong",t:"Tốc độ toàn hệ thống",s:"INT8 trên video 2K: 39–54 FPS kể cả giải mã video và lưu bằng chứng.",
+ b:bars([["Không lưu bằng chứng",40.7,"40,7 FPS"],["Lưu đầy đủ",39.1,"39,1 FPS"],["Tốc độ video",25,"25 FPS",1]],{max:45})+`<p>Đo trên Video2 cửa hàng (9.556 khung, 2 vùng, giải mã H.265 2K rồi thu về 720p). Lưu bằng chứng chỉ chậm ~4%, chủ yếu do sao chép khung vào bộ đệm vòng. Trong giao diện đạt 48–54 FPS.</p>`},
+ {id:"kq-so-sanh",t:"So với nghiên cứu liên quan",s:"Không so trực tiếp được (khác dữ liệu, phần cứng), chỉ để thấy khác biệt hướng tiếp cận.",
+ b:tbl(["Nghiên cứu","Chất lượng","Tốc độ, tối ưu"],[["[1] YOLOv8n","mAP@50 92,2% (ảnh)","15,6 FPS, i5-1135G7; chưa lượng tử hóa"],["[2] YOLOv11 + ByteTrack","P 94,2%, R 90,4%","25–32 FPS CPU; chưa lượng tử hóa"],["<b>Đồ án</b>","mAP@50 60,4%; 14/14 lượt, 0 nhầm; trễ ~0,3 s","INT8 14 ms (71 FPS); toàn hệ thống 39–54 FPS"]])}
+]},
+{id:"han-che",t:"Hạn chế và hướng phát triển",s:"Các trường hợp khó, hạn chế còn tồn tại và đề xuất cải tiến.",k:[
+ {id:"truong-hop-kho",t:"Trường hợp khó",s:"Ngồi trên bục, đứng lâu trên mép vùng, cảnh đông và đổi ID.",
+ b:`<ol><li><b>Ngồi trên vùng cấm nhưng chân ngoài vùng</b> (Z1): điểm chân ở ngoài đa giác → dễ bỏ sót. Điểm chân hợp với vùng trên mặt sàn hơn vùng có độ cao.</li><li><b>Đứng lâu trên mép</b> (Z3, ~6 s): điểm chân dao động vào/ra, kết quả phụ thuộc ngưỡng xác nhận; đây cũng là chỗ INT8 và FP32 khác nhau nhiều nhất.</li><li><b>Cảnh đông, đổi ID</b>: người che nhau, ByteTrack đổi ID nhiều (400–600 ID/video với mô hình gốc); mỗi lần đổi ID trong vùng có thể sinh cảnh báo mới.</li></ol>`},
+ {id:"han-che-chinh",t:"Hạn chế",s:"Dữ liệu fine-tune một cảnh; đánh đổi báo nhầm và bỏ sót; nhãn cửa hàng một người gán; chưa chạy trên thiết bị thật.",
+ b:`<ul><li>Dữ liệu bổ sung chỉ từ một cảnh → chưa tổng quát tốt sang cửa hàng, còn nhận nhầm quần áo treo.</li><li>Ngưỡng tin cậy giảm mạnh báo nhầm nhưng tăng bỏ sót.</li><li>Điểm chân không bắt được người ngồi trên vùng có độ cao.</li><li>Nhãn cửa hàng do một người gán, phần đông người gán bán tự động, chưa kiểm tra chéo; cách chấm cửa hàng dễ dãi hơn CAVIAR.</li><li>Đo trên CPU laptop giới hạn 4 luồng để mô phỏng, chưa triển khai trên thiết bị nhúng thật.</li></ul>`},
+ {id:"huong-phat-trien",t:"Hướng phát triển",s:"Thêm dữ liệu nhiều cảnh, ngưỡng theo vùng, homography/pose, QAT, thiết bị thật, RTSP.",
+ b:`<ul><li><b>Dữ liệu</b>: nhiều cảnh, nhiều góc nhìn; thêm ảnh âm tính khó (ma-nơ-canh, quần áo treo, tranh người); hai người gán và kiểm tra chéo.</li><li><b>Thuật toán</b>: ngưỡng tin cậy riêng cho từng vùng và từng phiên bản; kết hợp điểm chân với tỷ lệ diện tích khung trong vùng hoặc mô hình tư thế; homography như [3].</li><li><b>Tối ưu và triển khai</b>: lượng tử hóa có kiểm soát độ chính xác hoặc QAT; chạy trên máy nhúng Intel/ARM, đo điện năng như [4]; nhận luồng RTSP, gửi thông báo về điện thoại.</li></ul>`}
+]},
+{id:"nguon-so-lieu",t:"Nguồn số liệu Slide bảo vệ",s:"Mỗi con số trong “Slide bao ve do an.pptx” lấy từ file nào trong repo, ở trường nào. Đường dẫn tính từ thư mục gốc repo.",
+b:`<p>Slide được sinh bằng script ${P("work/slide/build_slides.py")}. Các con số được <b>gõ cứng</b> trong script này chứ không đọc tự động từ file kết quả. Vì vậy, nếu chạy lại thí nghiệm, phải tự sửa số trong script rồi dựng lại slide.</p>
+<p>Gần như mọi kết quả nằm ở hai thư mục:</p><ul><li>${P("code/baseline/results/")}: mAP trên ảnh (<code>image_metrics_test.json</code>), cảnh báo CAVIAR (<code>summary.json</code>), cảnh báo cửa hàng (<code>shop_summary.json</code>), so sánh FP32/INT8 (<code>so_sanh_*.json</code>).</li><li>${P("code/optimize/results/")}: tốc độ, dung lượng, RAM (<code>bench_t4.json</code>, <code>bench_t4_416.json</code>, <code>bench_t0.json</code>).</li></ul>
+<p>Hậu tố thư mục: <code>_khong_loc</code> = không bộ lọc; <code>_loc</code> = ngưỡng tin cậy 0,5. Riêng <code>ft_v1/</code> (không hậu tố) có cùng số như <code>ft_v1_khong_loc/</code>.</p>`,k:[
+ {id:"nguon-du-lieu",t:"Slide 10–11: dữ liệu, huấn luyện",s:"Số ảnh, số lượt nhãn, cấu hình và kết quả fine-tune.",
+ b:tbl(["Số liệu trên slide","File nguồn","Trường / giá trị gốc"],[
+ ["17.643 ảnh; 13.754 / 1.944 / 1.945; loại 111 ảnh trùng",P("work/ket_qua_kiem_tra_dataset.md")+" (dòng 21–27)","Sinh bởi "+P("work/check_dataset.py")+", "+P("work/split_dataset.py")+"; danh sách di chuyển ở "+P("Dataset/moves.csv")],
+ ["CAVIAR 10 video · 33 lượt (dev 19, test 14)",P("code/baseline/results/oracle_gt/summary.json"),"<code>dev.gt</code> = 19, <code>test.gt</code> = 14, <code>all.gt</code> = 33; nhãn tạo bởi "+P("code/labeling/make_gt_events.py")],
+ ["Cửa hàng 63 lượt: Z1 = 2, Z3 = 61",P("code/baseline/results/ft_v1/shop_summary.json"),"<code>rows[].gt</code>: Video1 Z3 = 36, Video2 Z1 = 2, Video2 Z3 = 25"],
+ ["1.412 khung CAVIAR",P("code/train/extract_caviar_frames.py"),"Ghi chú trong "+P("README.md")+" dòng 233"],
+ ["50 epoch, ảnh 640, AMP",P("code/train/runs/ft_v1/args.yaml"),"<code>epochs: 50</code>, <code>imgsz: 640</code>, <code>amp: true</code>, <code>batch: 16</code>"],
+ ["~2,5 giờ",P("code/train/runs/ft_v1/results.csv"),"Cộng cột <code>time</code> qua các lần chạy tiếp (resume) = 2,49 giờ"],
+ ["Epoch ~40: mAP@50 0,607 (val)",P("code/train/runs/ft_v1/results.csv"),"Dòng epoch 40: <code>mAP50(B)</code> = 0,60748, <code>mAP50-95(B)</code> = 0,34491"],
+ ["Giữ 80 lớp → 499/499 tham số",P("code/baseline/KET_QUA_MOC.md")+" dòng 38","Ghi từ log khi chạy "+P("code/train/train_ft.py")+"; không có file log riêng"],
+ ["OpenVINO FP32 10,4 MB",P("code/optimize/results/bench_t4.json"),"<code>openvino_fp32.size_mb</code> = 10,38"],
+ ["INT8 300 ảnh hiệu chuẩn",P("code/optimize/export_openvino.py"),"Mô hình ở "+P("code/models/ft_v1_int8_c300_openvino_model/")]])},
+ {id:"nguon-he-thong",t:"Slide 6, 12–13: bộ lọc, toàn hệ thống",s:"54 tổ hợp bộ lọc, ảnh hưởng của lưu bằng chứng, FPS trên giao diện.",
+ b:tbl(["Số liệu trên slide","File nguồn","Trường / giá trị gốc"],[
+ ["2,6 triệu tham số, 6,5 GFLOPs","Không có trong repo","Tài liệu Ultralytics YOLO11 [5]"],
+ ["54 tổ hợp → chọn ngưỡng 0,5",P("code/baseline/results/ft_v1/filter_grid.csv"),"54 dòng dữ liệu (+1 tiêu đề); cấu hình chọn trong <code>filter_result.json</code> → <code>config.min_conf</code> = 0,5. Script: "+P("code/baseline/tune_filters.py")],
+ ["40,7 → 39,1 FPS (chậm ~4%)",P("code/optimize/KET_QUA_TOI_UU.md")+" dòng 62","Chỉ ghi trong file markdown, không có file JSON kết quả"],
+ ["~48–54 FPS (INT8, video 2K)",P("BOI_CANH_DO_AN.md")+" dòng 67","Quan sát khi chạy giao diện (~54 FPS); <b>không có file đo</b>"],
+ ["Python 3.12, Ultralytics 8.4, OpenVINO 2026.4, NNCF 3.4, PySide6 6.12…",P("requirements.txt"),"Các dòng phiên bản gói"]])},
+ {id:"nguon-caviar-shop",t:"Slide 14–15: CAVIAR, cửa hàng",s:"mAP trên ảnh, số lượt báo đúng, độ trễ, bảng cửa hàng.",
+ b:tbl(["Số liệu trên slide","File nguồn","Trường / giá trị gốc"],[
+ ["mAP@50 0,549 → 0,604",P("code/baseline/results/pretrained_fp32/image_metrics_test.json")+" → "+P("code/baseline/results/ft_v1/image_metrics_test.json"),"<code>mAP50</code> = 0,5495 → 0,6044"],
+ ["Lượt đúng 2 → 32 / 33",P("code/baseline/results/pretrained_fp32/summary.json")+" → "+P("code/baseline/results/ft_v1/summary.json"),"<code>all.tp</code> = 2 → 32, <code>all.gt</code> = 33"],
+ ["14/14, 0 báo nhầm (ngưỡng 0,5)",P("code/baseline/results/ft_v1_loc/summary.json"),"<code>test.tp</code> = 14, <code>test.fp</code> = 0"],
+ ["Độ trễ 3,7 → 0,28 s",P("code/baseline/results/pretrained_fp32/summary.json")+" → "+P("code/baseline/results/ft_v1/summary.json"),"<code>dev.latency_median_s</code> = 3,7 (mô hình gốc không có lượt đúng ở test) → <code>all.latency_median_s</code> = 0,28"],
+ ["Người cao 20–45 px",P("code/baseline/KET_QUA_MOC.md")+" dòng 29","Nhận xét khi xem video"],
+ ["Cửa hàng không lọc: 54 / 37 / 217",P("code/baseline/results/ft_v1_khong_loc/shop_summary.json"),"<code>total.tp</code> = 54, <code>fp</code> = 37, <code>fp_per_hour</code> = 217,0"],
+ ["Ngưỡng 0,5: 42 / 2 / 11,7",P("code/baseline/results/ft_v1_loc/shop_summary.json"),"<code>total.tp</code> = 42, <code>fp</code> = 2, <code>fp_per_hour</code> = 11,7"],
+ ["Z3 báo được ~87–90%","<code>rows[]</code> trong "+P("ft_v1/shop_summary.json")+" và "+P("pretrained_fp32/shop_summary.json"),"Z3: (29 + 24)/61 = 86,9% (fine-tune); (30 + 25)/61 = 90,2% (gốc)"]])},
+ {id:"nguon-int8",t:"Slide 16, 20: lượng tử hóa INT8",s:"Dung lượng, thời gian, mAP, lượt báo đúng của các phiên bản FP32/INT8, 640/416.",
+ b:tbl(["Số liệu trên slide","File nguồn","Trường / giá trị gốc"],[
+ ["10,4 → 3,3 MB (3,2×)",P("code/optimize/results/bench_t4.json"),"<code>size_mb</code>: 10,38 → 3,29 (10,38 / 3,29 = 3,16)"],
+ ["30,0 → 14,0 ms (2,15×), 71 FPS",P("code/optimize/results/bench_t4.json"),"<code>core.median_ms</code>: 30,04 → 13,98; <code>core.fps_median</code> = 71,5. Script: "+P("code/optimize/bench.py")],
+ ["p95, RAM (Phụ lục 1, 640)",P("code/optimize/results/bench_t4.json"),"<code>core.p95_ms</code>: 88,89 / 35,18 / 15,97; <code>ram_model_mb</code>: 547,5 / 111,7 / 101,8"],
+ ["416: 18,5 / 8,0 ms, RAM ~100 / ~93 MB",P("code/optimize/results/bench_t4_416.json"),"<code>core.median_ms</code> 18,52 / 7,99; <code>p95_ms</code> 28,31 / 10,62; <code>ram_model_mb</code> 99,5 / 93,3"],
+ ["Dao động khi dùng hết luồng",P("code/optimize/results/bench_t0.json"),"<code>threads: 0</code> (tất cả luồng)"],
+ ["mAP@50–95 0,3445 → 0,3432 (−0,13)",P("code/baseline/results/ov_fp32/image_metrics_test.json")+", "+P("ov_int8_c300/image_metrics_test.json"),"<code>mAP50_95</code>; 100/500 ảnh hiệu chuẩn ở <code>ov_int8_c100/</code>, <code>ov_int8_c500/</code>"],
+ ["416 mất ~3,5 điểm mAP (0,310 / 0,309)",P("ov_fp32_416/image_metrics_test.json")+", "+P("ov_int8_c300_416/image_metrics_test.json"),"0,3096 và 0,3087 (0,3445 − 0,3096 = 3,49 điểm %)"],
+ ["75 → 74 / 96 lượt (lọc 0,5)",P("code/baseline/results/so_sanh_fp32_int8.json"),"Cộng <code>tp</code> của dev + test + shop: FP32 18 + 14 + 43 = 75; INT8 18 + 13 + 43 = 74"],
+ ["CAVIAR test, cửa hàng (Phụ lục 1, 640)",P("code/baseline/results/so_sanh_fp32_int8.json"),"Các khóa <code>“… | min_conf 0,5”</code> → <code>test.tp</code>, <code>shop.tp</code> / <code>shop.fp</code>"],
+ ["CAVIAR test, cửa hàng (Phụ lục 1, 416)",P("code/baseline/results/so_sanh_416.json"),"<code>ov_fp32_416|min_conf 0,5</code>: 13/14, 22/3; <code>ov_int8_c300_416|min_conf 0,5</code>: 12/14, 24/3"],
+ ["Ngưỡng riêng FP32 0,50, INT8 0,55 (13/14, 0 nhầm); Walk2 chỉ báo khi ≤ 0,45",P("code/baseline/results/nguong_rieng.json"),"<code>chon.th</code> từng mô hình; INT8 <code>rows[th=0.45].test</code> = [14, 0]. Script: "+P("code/baseline/tune_conf_fine.py")]])},
+ {id:"nguon-luu-y",t:"Chỗ cần lưu ý khi bị hỏi",s:"Những số không có file đo, hoặc làm tròn chưa khớp hẳn với file.",
+ b:`<ol><li><b>~48–54 FPS</b> (slide 13, 17, 21): chỉ là quan sát trên giao diện ghi trong ${P("BOI_CANH_DO_AN.md")}; không có file đo lưu lại. Số 39,1 FPS thì có ghi trong ${P("code/optimize/KET_QUA_TOI_UU.md")}.</li>
+<li><b>RAM OpenVINO FP32 “~115 MB”</b> (slide 20, bảng 4 luồng): ${P("bench_t4.json")} ghi 111,7 MB; 116,6 MB là số của lần đo dùng hết luồng (${P("bench_t0.json")}). Nên sửa thành ~112 MB.</li>
+<li><b>OpenVINO FP32 416 “10,4 MB”</b> (slide 20): ${P("bench_t4_416.json")} ghi 10,33 → làm tròn là 10,3 MB.</li>
+<li><b>Độ trễ 3,7 s</b> của mô hình gốc chỉ tính trên tập phát triển (2 lượt đúng); trên tập kiểm thử mô hình gốc không báo đúng lượt nào nên không có độ trễ.</li>
+<li><b>2,6 M tham số, 6,5 GFLOPs</b> và số liệu của [1], [2] lấy từ tài liệu tham khảo, không phải từ repo.</li></ol>`}
+]},
+{id:"nhom",t:"Nhóm và phân công",s:"Ba thành viên, mỗi người 33,33%.",
+ b:tbl(["Thành viên","Công việc chính"],[["Ngô Gia Bảo","Chương 1; làm sạch, chia Human Dataset; fine-tune YOLO11n; OpenVINO + INT8 (hiệu chuẩn, ảnh 416); viết kết quả mô hình và lượng tử hóa; tổng hợp báo cáo. Slide 1–7"],["Phan Minh Nhân","Thu thập, kiểm tra dữ liệu; CAVIAR, vùng cấm, nhãn sự kiện; gán nhãn video cửa hàng; đo tốc độ CPU, đánh giá cảnh báo FP32/INT8; Chương 2, phần đánh giá cảnh báo, Chương 5. Slide 8–12"],["Trần Đình Tiễn","Môi trường; theo dõi và logic cảnh báo, bộ lọc; công cụ gán nhãn; SQLite; giao diện PySide6; Chương 3; slide, đóng gói mã nguồn, README. Slide 13–17"]])},
+{id:"hoi-dap",t:"Câu hỏi đã hỏi",s:"Các câu hỏi về đồ án và câu trả lời, mới nhất ở trên. Mỗi câu liên kết tới các nhánh liên quan.",k:[]}
+]};
+
+/* ===== CÂU HỎI ĐÃ HỎI (thêm câu mới vào cuối mảng) ===== */
+const QA=[
+{id:"q1",d:"16/12/2026",t:"Có bao nhiêu mô hình, ưu điểm, vì sao chọn, các chỉ số?",
+ q:"Tóm tắt nội dung báo cáo, gồm bao nhiêu mô hình, mô hình nào ưu điểm gì, vì sao chọn mô hình đó, các chỉ số trong mô hình (có giải thích).",
+ a:`<p><b>Một kiến trúc YOLO11n</b>, dùng ở nhiều phiên bản: YOLO11n gốc (mốc), YOLO11n fine-tune, và 3 phiên bản triển khai <b>PyTorch FP32 → OpenVINO FP32 → OpenVINO INT8</b> (INT8 là mặc định). Thử nghiệm phụ: INT8 với 100/500 ảnh hiệu chuẩn, bản ảnh 416. YOLO11x chỉ để gán nhãn; ByteTrack là thuật toán theo dõi.</p>
+ <ul><li>Vì sao YOLO11n, ByteTrack, điểm chân, PTQ: ${L("yolo11","YOLO11n")}, ${L("bytetrack","ByteTrack")}, ${L("diem-chan","điểm chân")}, ${L("ptq-qat","PTQ")}.</li><li>Ưu/nhược 3 phiên bản: ${L("ba-phien-ban","bảng so sánh")}.</li><li>Chỉ số: ${L("precision-recall","Precision/Recall")}, ${L("map","mAP")}, ${L("su-kien","theo sự kiện")}, ${L("do-tre","độ trễ")}, ${L("hieu-nang","hiệu năng")}.</li><li>Kết quả chính: INT8 nhỏ hơn 3,2×, nhanh hơn 2,15×, mAP@50–95 −0,13 điểm %; CAVIAR 2/33 → 32/33.</li></ul>`,
+ rel:["mo-hinh","ba-phien-ban","yolo11","chi-so","kq-int8-tocdo"]},
+{id:"q2",d:"16/12/2026",t:"git remote để làm gì?",
+ q:"git remote để làm gì?",
+ a:`<p><b>git remote</b> quản lý danh sách các <b>kho từ xa</b> (thường trên GitHub) mà repo trên máy bạn kết nối tới. Mỗi remote là một <b>tên ngắn</b> gắn với một <b>URL</b>, để khỏi phải gõ URL dài mỗi lần <code>fetch</code>, <code>pull</code>, <code>push</code>.</p>
+ <h3>Ví dụ với repo đồ án</h3><div class="f">origin → https://github.com/TienTran7697/camera-intrusion-alert.git</div>
+ <p>Khi <code>git clone</code>, Git tự tạo remote tên <b>origin</b> trỏ về chỗ vừa clone. Nhờ vậy <code>git pull</code> nghĩa là “lấy code mới từ origin”, <code>git push</code> là “đẩy code của tôi lên origin”.</p>
+ ${tbl(["Lệnh","Tác dụng"],[["<code>git remote -v</code>","Xem các remote và URL (fetch/push)"],["<code>git remote add ten URL</code>","Thêm một remote mới, ví dụ repo fork của riêng bạn"],["<code>git remote set-url origin URL</code>","Đổi URL của origin (khi lỡ trỏ nhầm repo)"],["<code>git remote rename cu moi</code>","Đổi tên remote"],["<code>git remote remove ten</code>","Xóa kết nối tới remote (không xóa repo trên GitHub)"]])}
+ <div class="note"><b>Lưu ý:</b> remote chỉ là “sổ địa chỉ”. Bản thân <code>git remote</code> không tải hay đẩy code; việc đó do <code>fetch</code>/<code>pull</code>/<code>push</code> làm. Lần pull nhầm trước đó là do trong thư mục CE340 đã có code của dự án khác, rồi lại pull repo camera vào cùng chỗ – vì vậy nhóm chuyển sang clone sạch vào thư mục <code>camera_intrusion_alert</code>.</div>`,
+ rel:[]},
+{id:"q3",d:"17/12/2026",t:"Các chỉ số trong slide bảo vệ lấy từ đâu?",
+ q:"Tôi cần biết các chỉ số trong Slide bao ve do an.pptx đến từ đâu, path nào.",
+ a:`<p>Slide được dựng bằng ${P("work/slide/build_slides.py")} với số gõ cứng. Các số gốc nằm chủ yếu ở ${P("code/baseline/results/")} (mAP, cảnh báo) và ${P("code/optimize/results/")} (tốc độ, dung lượng, RAM). Đã đối chiếu từng số với file: tất cả khớp, trừ vài chỗ làm tròn và một số không có file đo.</p>
+ <ul><li>Dữ liệu, huấn luyện (slide 10–11): ${L("nguon-du-lieu","bảng nguồn")}.</li><li>Bộ lọc, FPS toàn hệ thống (slide 6, 12–13): ${L("nguon-he-thong","bảng nguồn")}.</li><li>CAVIAR, cửa hàng (slide 14–15): ${L("nguon-caviar-shop","bảng nguồn")}.</li><li>INT8 và Phụ lục 1 (slide 16, 20): ${L("nguon-int8","bảng nguồn")}.</li><li>Số cần lưu ý (48–54 FPS, RAM ~115 MB, 10,4 MB bản 416): ${L("nguon-luu-y","xem tại đây")}.</li></ul>`,
+ rel:["nguon-so-lieu","nguon-int8","nguon-luu-y"]}
+];
+
+/* ===== RENDER ===== */
+const byId={},par={};
+const qaRoot=TREE.k.find(n=>n.id==="hoi-dap");
+qaRoot.k=QA.slice().reverse().map(x=>({id:x.id,t:x.t,s:x.q,qa:x}));
+(function idx(n,p){byId[n.id]=n;if(p)par[n.id]=p.id;(n.k||[]).forEach(c=>idx(c,n))})(TREE);
+const relOf={};QA.forEach(x=>(x.rel||[]).forEach(r=>(relOf[r]=relOf[r]||[]).push(x.id)));
+
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase();
+const txt={};for(const id in byId){const n=byId[id];const tmp=document.createElement("div");tmp.innerHTML=(n.b||"")+(n.qa?n.qa.a:"");txt[id]=norm(n.t+" "+(n.s||"")+" "+tmp.textContent)}
+
+let open=new Set(["tong-quan"]),sel="tong-quan",query="";
+try{const o=JSON.parse(localStorage.getItem("ce340-open")||"null");if(Array.isArray(o))open=new Set(o)}catch(e){}
+const save=()=>{try{localStorage.setItem("ce340-open",JSON.stringify([...open]))}catch(e){}};
+const depth=id=>{let d=0;while(par[id]){id=par[id];d++}return d};
+const count=n=>(n.k||[]).reduce((a,c)=>a+1+count(c),0);
+
+const treeEl=document.getElementById("tree"),det=document.getElementById("detail"),cnt=document.getElementById("cnt");
+function visible(){if(!query)return null;const q=norm(query).trim().split(/\s+/);const keep=new Set();for(const id in byId){if(q.every(w=>txt[id].includes(w))){let x=id;while(x){keep.add(x);x=par[x]}}}return keep}
+function li(n,keep){
+ if(keep&&!keep.has(n.id))return "";
+ const kids=(n.k||[]);const isOpen=keep?true:open.has(n.id);const d=depth(n.id);
+ const label=n.t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+ return `<li><div class="row"><button class="tg${kids.length?'':' leaf'}" data-t="${n.id}" aria-expanded="${isOpen}" aria-label="Mở/đóng ${label}" tabindex="${kids.length?0:-1}">▶</button><button class="node${d===1?' lv1':''}${n.qa?' qa':''}${n.id===sel?' sel':''}" data-n="${n.id}">${label}${kids.length&&d>0?`<span class="n">${count(n)}</span>`:''}</button></div>${kids.length&&isOpen?`<ul>${kids.map(c=>li(c,keep)).join('')}</ul>`:''}</li>`}
+function drawTree(){const keep=visible();const h=li(TREE,keep);treeEl.innerHTML=h?`<ul>${h}</ul>`:`<p class="empty">Không có nhánh nào khớp “${query.replace(/[&<>]/g,"")}”.</p>`;cnt.textContent=keep?`${[...keep].filter(id=>txt[id].includes(norm(query).trim().split(/\s+/)[0])).length} mục khớp`:`${count(TREE)} mục · ${QA.length} câu hỏi`}
+function chipsFor(ids){return `<div class="chips">${ids.map(id=>byId[id]?`<button class="chip" data-n="${id}">${byId[id].t}</button>`:'').join('')}</div>`}
+function drawDetail(){
+ const n=byId[sel];const path=[];let x=sel;while(par[x]){x=par[x];path.unshift(x)}
+ let h=path.length?`<nav class="crumb">${path.map(p=>`<a href="#${p}">${byId[p].t}</a><span>›</span>`).join('')}<span>${n.t}</span></nav>`:'';
+ h+=`<h2>${n.qa?n.qa.t:n.t}</h2>`;
+ if(n.qa){h+=`<p class="qmeta">Hỏi ngày ${n.qa.d}</p><div class="qbox">${n.qa.q}</div><div class="body">${n.qa.a}</div>`;if(n.qa.rel&&n.qa.rel.length)h+=`<div class="sec"><h3>Nhánh liên quan</h3>${chipsFor(n.qa.rel)}</div>`}
+ else{h+=`<p class="lead">${n.s||''}</p><div class="body">${n.b||''}</div>`}
+ if(n.k&&n.k.length)h+=`<div class="sec"><h3>${n.id==="hoi-dap"?"Danh sách câu hỏi":"Nhánh con"}</h3>${chipsFor(n.k.map(c=>c.id))}</div>`;
+ if(relOf[sel])h+=`<div class="sec"><h3>Câu hỏi liên quan đến mục này</h3>${chipsFor(relOf[sel])}</div>`;
+ det.innerHTML=h}
+function go(id,push){if(!byId[id])id="tong-quan";sel=id;let x=id;while(par[x]){x=par[x];open.add(x)}save();drawTree();drawDetail();
+ if(push&&location.hash!=="#"+id){history.replaceState(null,"","#"+id)}
+ const b=treeEl.querySelector(`.node[data-n="${id}"]`);if(b)b.scrollIntoView({block:"nearest"});
+ if(window.innerWidth<=860&&push)det.scrollIntoView({behavior:"smooth",block:"start"})}
+treeEl.addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){const id=t.dataset.t;open.has(id)?open.delete(id):open.add(id);save();drawTree();return}const n=e.target.closest("[data-n]");if(n){if(byId[n.dataset.n].k&&!open.has(n.dataset.n))open.add(n.dataset.n);go(n.dataset.n,true)}});
+det.addEventListener("click",e=>{const n=e.target.closest("[data-n]");if(n)go(n.dataset.n,true)});
+addEventListener("hashchange",()=>{const id=decodeURIComponent(location.hash.slice(1));if(id&&id!==sel)go(id,false)});
+document.getElementById("q").addEventListener("input",e=>{query=e.target.value;drawTree()});
+document.getElementById("openAll").addEventListener("click",()=>{for(const id in byId)if(byId[id].k&&byId[id].k.length)open.add(id);save();drawTree()});
+document.getElementById("closeAll").addEventListener("click",()=>{open=new Set(["tong-quan"]);save();drawTree()});
+go(decodeURIComponent(location.hash.slice(1))||"tong-quan",false);
+}
+</script>
+</body>
+</html>
