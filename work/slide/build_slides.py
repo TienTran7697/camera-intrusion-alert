@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Dựng slide bảo vệ đồ án từ mẫu của thầy (5. Mẫu Slide báo cáo.pptx), giữ nguyên layout, font, màu của mẫu.
-15 phút, 3 người: Bảo (slide 1–7), Nhân (8–12), Tiễn (13–17); sau đó Tài liệu tham khảo, Hỏi đáp, Phụ lục.
+15 phút, 3 người: Bảo (slide 1–7), Nhân (8–12), Tiễn (13–18); sau đó Tài liệu tham khảo, Hỏi đáp, Phụ lục.
 Chạy: PYTHONPATH=<thư mục có python-pptx> python build_slides.py
 """
 import copy, os
@@ -400,7 +400,24 @@ for k, (hd, col, items) in enumerate([
     box(s, x, 1.95, 3.75, 4.4, fill=LIGHT)
     text(s, x + 0.15, 2.05, 3.45, 4.2, [[(hd, {"bold": True, "color": col, "size": 18})]] + [[("• " + t, {})] for t in items], size=14)
 
-# =========================================================== 18. TÀI LIỆU THAM KHẢO
+# =========================================================== 18. PHÂN CÔNG CÔNG VIỆC (mục 1.5 của báo cáo)
+s = content("Phân công công việc", "Tiễn",
+            "Cả ba thành viên cùng tham gia các công đoạn chính, mỗi bạn phụ trách một phần như trong bảng. Mức đóng góp là như nhau.")
+remove_body(s)
+text(s, 0.85, 1.85, 11.65, 0.75, "Cả ba thành viên cùng tham gia chuẩn bị dữ liệu, xây dựng và tối ưu mô hình, phát triển ứng dụng và viết báo cáo. "
+     "Bảng dưới đây nêu phần việc mỗi người phụ trách chính.", size=16)
+t = table(s, 0.85, 2.75, 11.65, [
+    ["Thành viên", "MSSV", "Công việc chính", "Đóng góp"],
+    ["Ngô Gia Bảo", "25210061", "Làm sạch và chia Human Dataset; fine-tune YOLO11n, lượng tử hóa INT8; kiểm thử ứng dụng; viết Chương 1 và phần kết quả mô hình", "33,33%"],
+    ["Phan Minh Nhân", "25210153", "Chuẩn bị và gán nhãn video; đo tốc độ, đánh giá mô hình FP32/INT8; kiểm thử cảnh báo; viết Chương 2, Chương 5 và phần đánh giá cảnh báo", "33,33%"],
+    ["Trần Đình Tiễn", "25210216", "Tích hợp mô hình với theo dõi và cảnh báo; lập trình giao diện, lưu bằng chứng SQLite; viết Chương 3 và làm slide", "33,33%"]],
+    [2.15, 1.35, 6.8, 1.35], size=16, rowh=0.95)
+t.rows[0].height = Inches(0.5)
+for i in (1, 2, 3):
+    t.cell(i, 2).text_frame.paragraphs[0].alignment = PP_ALIGN.LEFT
+    t.cell(i, 0).text_frame.paragraphs[0].runs[0].font.bold = True
+
+# =========================================================== 19. TÀI LIỆU THAM KHẢO
 s = content("Tài liệu tham khảo", "Tiễn", "Một số tài liệu chính; danh sách đầy đủ 22 tài liệu nằm trong báo cáo.")
 body(s, [(0, "[1] Đặng Hoàng Phúc và cs., “Nghiên cứu và phát triển hệ thống cảnh báo xâm nhập…,” Tạp chí KHCN GTVT, 13(1), 2024."),
          (0, "[2] Hoàng Đức Quý và cs., “Nghiên cứu phát triển hệ thống giám sát an ninh theo thời gian thực…,” Tạp chí KHCN GTVT, 14(6), 2025."),
@@ -412,10 +429,10 @@ body(s, [(0, "[1] Đặng Hoàng Phúc và cs., “Nghiên cứu và phát tri�
          (0, "[9] Intel, OpenVINO Toolkit; A. Kozlov et al., “Neural Network Compression Framework,” arXiv:2002.08679, 2020."),
          (0, "[10] R. B. Fisher, “The PETS04 surveillance ground-truth data sets” (CAVIAR), PETS, 2004.")], size=13)
 
-# =========================================================== 19. HỎI ĐÁP
+# =========================================================== 20. HỎI ĐÁP
 s = dup(T_QA); notes(s, "Cả nhóm", "Mời thầy đặt câu hỏi. Các slide phụ lục phía sau dùng khi cần giải thích chi tiết.")
 
-# =========================================================== 20. PHỤ LỤC 1
+# =========================================================== 21. PHỤ LỤC 1
 s = content("Phụ lục 1 – Tốc độ, ảnh 416, ngưỡng INT8", "Cả nhóm", "Dùng khi thầy hỏi chi tiết về phép đo tốc độ, kích thước ảnh hoặc chọn ngưỡng.")
 remove_body(s)
 table(s, 0.85, 1.95, 11.65, [
@@ -423,13 +440,13 @@ table(s, 0.85, 1.95, 11.65, [
     ["PyTorch FP32, 640", "5,3 MB", "0,345", "80,3 / 88,9", "~550 MB", "14/14", "42 / 2"],
     ["OpenVINO FP32, 640", "10,4 MB", "0,3445", "30,0 / 35,2", "~115 MB", "14/14", "43 / 2"],
     [("OpenVINO INT8, 640",), ("3,3 MB",), ("0,3432",), ("14,0 / 16,0",), ("~100 MB",), ("13/14",), ("43 / 3",)],
-    ["OpenVINO FP32, 416", "10,4 MB", "0,310", "18,5 / 28,3", "~100 MB", "13/14", "22 / 3"],
-    ["OpenVINO INT8, 416", "3,3 MB", "0,309", "8,0 / 10,6", "~93 MB", "12/14", "24 / 3"]],
+    ["OpenVINO FP32, 416", "10,3 MB", "0,310", "18,5 / 28,3", "~100 MB", "13/14", "22 / 3"],
+    ["OpenVINO INT8, 416", "3,2 MB", "0,309", "8,0 / 10,6", "~93 MB", "12/14", "24 / 3"]],
     [2.45, 1.25, 1.35, 2.3, 1.4, 1.3, 1.6], size=13, rowh=0.48)
 text(s, 0.85, 5.0, 11.65, 1.4, [[("Phương pháp đo: ", {"bold": True, "color": BLUE}), ("cùng 295 khung, batch 1, khởi động 30 lần, mỗi mô hình một tiến trình, chỉ tính phần mô hình.", {})],
                                 [("Ngưỡng riêng (chọn trên tập phát triển): ", {"bold": True, "color": BLUE}), ("FP32 = 0,50; INT8 = 0,55 (test 13/14, 0 nhầm). Lượt sát mép ở Walk2 chỉ được báo khi ngưỡng ≤ 0,45 – không chọn vì như vậy là dựa vào tập test.", {})]], size=14)
 
-# =========================================================== 21. PHỤ LỤC 2
+# =========================================================== 22. PHỤ LỤC 2
 s = content("Phụ lục 2 – So sánh và các trường hợp khó", "Cả nhóm", "Dùng khi thầy hỏi so sánh với các nghiên cứu khác hoặc các trường hợp hệ thống làm sai.")
 remove_body(s)
 table(s, 0.85, 1.95, 11.65, [

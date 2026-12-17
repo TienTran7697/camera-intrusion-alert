@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cây tri thức đồ án</title>
+<style>
+:root{
+  --bg:#f2f5fa; --panel:#fff; --ink:#14233b; --muted:#55657d; --line:#cfd9e8; --soft:#e7eef8;
+  --blue:#1d4f9c; --blue-ink:#fff; --ask:#9a4d00; --ask-bg:#fdf0df; --link:#9db3d3; --code:#eef2f8;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1724; --panel:#182234; --ink:#e6edf8; --muted:#9fb0c9; --line:#2d3c55; --soft:#22304a;
+  --blue:#7fb0f5; --blue-ink:#0d1a2e; --ask:#f3b671; --ask-bg:#3a2a17; --link:#4a6088; --code:#111b2b;
+}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ask);outline-offset:2px}
+a{color:var(--blue)}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:20px;line-height:1.2;margin:0;text-wrap:balance}
+nav{display:flex;gap:4px}
+nav button{border:0;background:none;padding:8px 12px;border-radius:6px;color:var(--muted);font-weight:600}
+nav button[aria-selected=true]{background:var(--blue);color:var(--blue-ink)}
+.search{position:relative;flex:1 1 240px;max-width:420px;margin-left:auto}
+.search input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+#hits{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);background:var(--panel);border:1px solid var(--line);border-radius:8px;max-height:60vh;overflow:auto;box-shadow:0 10px 30px #0003}
+#hits button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px}
+#hits button:hover,#hits button:focus{background:var(--soft)}
+#hits small,#hits p{color:var(--muted);margin:0;display:block;font-size:14px}
+#hits p{padding:12px}
+
+main{flex:1;min-height:0}
+[hidden]{display:none!important}
+#v-tree{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px)}
+.stage{position:relative;min-width:0;min-height:0}
+#scroll{position:absolute;inset:0;overflow:auto;cursor:grab}
+#scroll.drag{cursor:grabbing;user-select:none}
+#canvas{position:relative;transform-origin:0 0}
+#canvas svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+#canvas path{fill:none;stroke:var(--link);stroke-width:1.6}
+#canvas path.on{stroke:var(--blue);stroke-width:2.6}
+.node{position:absolute;display:flex;align-items:center;gap:8px;max-width:270px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;line-height:1.3;font-size:15px}
+.node:hover{border-color:var(--blue)}
+.node.d0{background:var(--blue);color:var(--blue-ink);border-color:var(--blue);font-weight:700;font-size:17px;padding:12px 16px}
+.node.d1{background:var(--soft);font-weight:650}
+.node.ask{background:var(--ask-bg);border-color:var(--ask)}
+.node.sel{box-shadow:0 0 0 3px var(--blue)}
+.node.d0.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--blue)}
+.node i{font-style:normal;font-size:13px;font-weight:600;opacity:.75;white-space:nowrap}
+.tools{position:absolute;left:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:6px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 12px;font-size:15px}
+.btn:hover{border-color:var(--blue)}
+
+#detail{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:20px 22px 40px}
+.crumb{font-size:14px;color:var(--muted);margin:0 0 6px}
+.crumb button{border:0;background:none;padding:0;color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+h2{font-size:23px;line-height:1.25;margin:0 0 10px;text-wrap:balance}
+h3{font-size:16px;margin:22px 0 8px}
+.tag{display:inline-block;font-size:14px;background:var(--ask-bg);color:var(--ask);border-radius:5px;padding:2px 8px;margin-bottom:10px;font-weight:600}
+#detail p,#detail ul,#detail ol{margin:0 0 10px}
+#detail ul,#detail ol{padding-left:22px}
+.say{background:var(--soft);border-radius:8px;padding:12px 14px}
+.say p{margin:0 0 8px!important;font-size:17px}
+.warn{background:var(--ask-bg);border-radius:8px;padding:10px 14px;margin:12px 0}
+code{font-family:Consolas,monospace;font-size:.92em;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);border-radius:8px;padding:12px;overflow:auto;font:14px/1.5 Consolas,monospace;margin:0 0 10px}
+figure{margin:12px 0}
+figure img{max-width:100%;border-radius:6px;background:#fff;display:block}
+figcaption{font-size:14px;color:var(--muted);margin-top:4px}
+.src{list-style:none;padding:0!important;display:grid;gap:10px}
+.src code{display:inline;font-weight:600}
+.src .w{color:var(--muted);font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.acts button{border:0;background:none;padding:0;color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+.next{display:flex;flex-wrap:wrap;gap:8px}
+
+.page{height:100%;overflow:auto;padding:22px 24px 60px}
+.page>div{max-width:1180px;margin:0 auto}
+.lead{color:var(--muted);max-width:70ch;margin:0 0 14px}
+.filter{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+select{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+#detail table{font-size:14.5px;margin-bottom:10px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+#detail th,#detail td{padding:6px 8px}
+tr:last-child>td{border-bottom:0}
+thead th{background:var(--soft);font-size:14px}
+#t-num td:first-child{white-space:nowrap}
+#t-num td:nth-child(2){font-weight:700;font-variant-numeric:tabular-nums;min-width:130px}
+#t-num td:nth-child(4){min-width:300px}
+#t-num tr.grp th{background:var(--panel);padding-top:20px;font-size:17px}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.qlist button{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.qlist button:hover{border-color:var(--blue)}
+.qlist b{display:block}
+.qlist span{color:var(--muted);font-size:15px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s}
+#toast.on{opacity:1}
+@media (max-width:860px){
+  header{padding:10px 16px}.search{max-width:none;margin:0}
+  #v-tree{grid-template-columns:1fr;grid-template-rows:46% 54%}
+  #detail{border-left:0;border-top:1px solid var(--line);padding:16px 16px 40px}
+  .page{padding:16px 16px 50px}
+  nav button{padding:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cây tri thức đồ án</h1>
+  <nav role="tablist">
+    <button role="tab" data-v="tree" aria-selected="true">Cây</button>
+    <button role="tab" data-v="num" aria-selected="false">Số trên slide</button>
+    <button role="tab" data-v="ask" aria-selected="false">Câu đã hỏi</button>
+  </nav>
+  <div class="search"><input id="q" type="search" placeholder="Tìm: INT8, 8 khung, mAP…" aria-label="Tìm trong cây tri thức" autocomplete="off"><div id="hits" hidden></div></div>
+</header>
+<main>
+  <section id="v-tree">
+    <div class="stage">
+      <div id="scroll"><div id="canvas"></div></div>
+      <div class="tools">
+        <button class="btn" id="zo" aria-label="Thu nhỏ">−</button>
+        <button class="btn" id="zi" aria-label="Phóng to">+</button>
+        <button class="btn" id="all">Mở hết</button>
+        <button class="btn" id="none">Thu gọn</button>
+      </div>
+    </div>
+    <aside id="detail" aria-live="polite"></aside>
+  </section>
+  <section id="v-num" class="page" hidden><div>
+    <h2>Số trên slide lấy từ đâu</h2>
+    <p class="lead">Mỗi dòng là một con số trên slide, giá trị gốc và tệp chứa nó. Bấm “VS Code” để mở đúng dòng, hoặc “GitHub” nếu đang dùng máy khác.</p>
+    <div class="filter"><label for="sl">Slide</label><select id="sl"></select></div>
+    <div class="tw"><table id="t-num"></table></div>
+  </div></section>
+  <section id="v-ask" class="page" hidden><div>
+    <h2>Câu nhóm đã hỏi</h2>
+    <p class="lead">Câu mới nhất nằm trên cùng. Bấm vào câu hỏi để xem câu trả lời trong cây.</p>
+    <ul class="qlist" id="qlist"></ul>
+  </div></section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+const REPO = "https://github.com/TienTran7697/camera-intrusion-alert/blob/main/";
+const R = "code/baseline/results/", O = "code/optimize/results/", F = "work/report/fig/";
+// Bài báo nằm ngoài repo, số đi kèm là số trang
+const P1 = "../DoAn/Paper/Nghien cuu va phat trien he thong canh bao xam nhap su dung thuat toan tri tue nhan tao tien tien.pdf", P2 = "../DoAn/Paper/NGhien cuu phat trien he thong giam sat an ninh theo thoi gian thuc su dung thuat toan hoc sau tien tien.pdf";
+
+/* =====================================================================================
+   DỮ LIỆU CÂY – THÊM CÂU HỎI MỚI Ở ĐÂY
+   id: mã riêng · up: mã nút cha · t: tiêu đề · h: nội dung HTML · say: câu nói gọn với thầy
+   ask: "YYYY-MM-DD#nn" nếu là câu nhóm đã hỏi (nn: thứ tự trong ngày) · src: [[đường dẫn, cần xem gì, số dòng]] · img: [[tệp, chú thích]]
+   ===================================================================================== */
+const NODES = [
+{id:"goc",t:"Cảnh báo xâm nhập vùng cấm",h:`<p>Hệ thống xem video từ camera, phát hiện người, kiểm tra người đó có bước vào vùng cấm không, rồi cảnh báo và lưu bằng chứng.</p><p>Câu hỏi nghiên cứu: lượng tử hóa INT8 giúp YOLO11n nhanh và nhẹ hơn bao nhiêu, và có làm giảm khả năng cảnh báo không?</p>`,
+ say:"Nhóm em làm hệ thống tự động cảnh báo khi có người vào vùng cấm, trọng tâm là lượng tử hóa mô hình để chạy tốt trên CPU.",img:[[F+"h3_1_kien_truc.png","Kiến trúc hệ thống"]],src:[["README.md","Tổng quan và cách chạy"],["Bao cao do an - Hoan chinh.pdf","Báo cáo đầy đủ"]]},
+
+{id:"mohinh",up:"goc",t:"Mô hình và thuật toán",h:`<p>Một khung hình đi qua ba bước: phát hiện người, gán ID, rồi kiểm tra vị trí chân so với vùng cấm.</p>`},
+{id:"chinh",up:"mohinh",ask:"2026-12-16#06",t:"Mô hình chính là gì?",h:`<p><b>YOLO11n</b>, bản nhỏ nhất của họ YOLO11, khoảng 2,6 triệu tham số. Nhóm làm thêm hai bước:</p><ol><li><b>Fine-tune</b> cho lớp người, bằng Human Dataset và khung hình CAVIAR.</li><li><b>Lượng tử hóa INT8</b> bằng OpenVINO và NNCF. Đây là bản ứng dụng chạy mặc định.</li></ol><p>ByteTrack là thuật toán theo dõi. Kiểm tra vùng cấm là phép tính hình học. Cả hai không phải mô hình được huấn luyện.</p>`,
+ say:"Mô hình chính là YOLO11n, nhóm em fine-tune cho lớp người rồi lượng tử hóa sang INT8. Theo dõi dùng ByteTrack, còn xác định xâm nhập là quy tắc hình học.",src:[["code/core/pipeline.py","Nơi ghép mô hình, ByteTrack và vùng cấm",55]]},
+{id:"vsyolo",up:"chinh",t:"Vì sao chọn YOLO11n?",h:`<ul><li>Xử lý ảnh trong một lần chạy nên nhanh.</li><li>Bản nano nhẹ nhất, hợp với máy không có GPU.</li><li>Đã học sẵn lớp người từ bộ COCO, chỉ cần fine-tune.</li><li>Chuyển sang OpenVINO dễ dàng.</li></ul>`},
+{id:"bytetrack",up:"mohinh",t:"ByteTrack gán ID thế nào?",h:`<p>Thuật toán dự đoán vị trí tiếp theo của mỗi người, rồi ghép với khung bao mới theo độ chồng lấn.</p><p>Điểm riêng là ghép <b>hai lần</b>: lần đầu với khung tin cậy cao, lần sau với khung tin cậy thấp. Nhờ vậy người bị che một phần vẫn giữ được ID.</p><p>Hạn chế: khi quá đông người, một người có thể bị đổi sang ID mới và gây cảnh báo lặp.</p>`},
+{id:"diemchan",up:"mohinh",ask:"2026-12-16#08",t:"p và y2 là gì?",h:`<p><b>p là điểm chân</b>, vị trí người đứng trên sàn. Mô hình vẽ quanh mỗi người một khung: x1 cạnh trái, x2 cạnh phải, y1 cạnh trên, <b>y2 cạnh dưới</b>.</p><p>Công thức: <code>p = ((x1 + x2)/2, y2)</code>, tức là chính giữa theo chiều ngang và sát cạnh dưới.</p><p>Trên ảnh, y tính từ trên xuống nên y2 lớn hơn y1. Ví dụ trong hình: x1 = 80,5; x2 = 109,5; y2 = 86,5 thì p = (95; 86,5).</p><div class="warn">Ở khung hình này, p nằm <b>ngoài</b> vùng khoảng 2 điểm ảnh vì người đó vừa bước ra. Đừng nói “người này đang xâm nhập”.</div>`,
+ say:"Chấm vàng là điểm chân, lấy ở giữa cạnh dưới khung bao. Ở hình này tia ngang không cắt vùng cấm nên người này đang ở ngoài.",img:[[F+"h2_1_diem_chan.png","Điểm chân p và vùng cấm A, video Walk2"]],src:[["code/core/alarm.py","Hàm foot_point tính điểm chân",25]]},
+{id:"chieutia",up:"diemchan",t:"Sao biết p nằm trong vùng?",h:`<p>Dùng phương pháp <b>chiếu tia</b>: từ p kẻ một tia nằm ngang, đếm số lần tia cắt cạnh đa giác.</p><ul><li>Số lẻ: ở trong vùng.</li><li>Số chẵn, kể cả 0: ở ngoài.</li></ul><p>Giống như đứng trong phòng đi thẳng ra thì phải qua tường một lần. Code gọi hàm có sẵn <code>cv2.pointPolygonTest</code>.</p>`,src:[["code/core/alarm.py","Gọi pointPolygonTest",56]]},
+{id:"vschan",up:"diemchan",t:"Sao không dùng tâm khung bao?",h:`<p>Vùng cấm nằm trên mặt sàn, còn camera nhìn xiên xuống. Đầu hoặc thân có thể che lên vùng dù chân vẫn ở ngoài. Chỉ điểm chân mới cho biết người đó đứng ở đâu.</p>`,say:"Vùng cấm nằm trên sàn nên nhóm em xét vị trí chân, vì đầu hay thân có thể che lên vùng dù người chưa bước vào."},
+{id:"khung8",up:"mohinh",ask:"2026-12-16#07",t:"Xác nhận 8 khung là sao?",h:`<p>Chỉ cảnh báo khi điểm chân ở trong vùng <b>8 khung hình liên tiếp</b>. Video 25 khung mỗi giây nên 8 khung là <b>0,32 giây</b>.</p><p>Khung bao thường rung vài điểm ảnh. Nếu báo ngay thì người đứng sát mép sẽ gây báo nhầm liên tục.</p><table><thead><tr><th>Tình huống</th><th>Kết quả</th></tr></thead><tbody><tr><td>Vào 3 khung rồi ra</td><td>Không báo</td></tr><tr><td>Vào đủ 8 khung</td><td>Báo một lần</td></tr><tr><td>Đứng tiếp 1 phút</td><td>Không báo thêm</td></tr><tr><td>Ra đủ 8 khung rồi quay lại</td><td>Lượt mới, báo lại</td></tr></tbody></table><div class="warn">Số 8 được chọn theo lập luận: đủ dài để lọc rung, đủ ngắn để không lọt người đi nhanh. Nhóm chưa so sánh nhiều giá trị khác nhau.</div>`,
+ say:"Người phải ở trong vùng liên tục 8 khung hình, khoảng 0,3 giây, thì hệ thống mới báo, để tránh báo nhầm khi khung bao bị rung.",img:[[F+"h3_5_trang_thai.png","Hai trạng thái của mỗi ID"]],src:[["code/core/alarm.py","confirm_frames = 8",44],["code/core/alarm.py","Điều kiện phát cảnh báo",78]]},
+
+{id:"int8",up:"goc",t:"Lượng tử hóa INT8",h:`<p>Chuyển các số thực 32 bit trong mô hình thành số nguyên 8 bit, để mô hình nhẹ và chạy nhanh hơn trên CPU.</p>`,img:[[F+"h4_6_toc_do.png","Tốc độ và dung lượng ba phiên bản"]],src:[["code/optimize/KET_QUA_TOI_UU.md","Toàn bộ bảng kết quả, dễ đọc nhất"]]},
+{id:"nghia",up:"int8",ask:"2026-12-16#05",t:"“3,2× nhỏ hơn”, “2,15× nhanh hơn” là gì?",h:`<p>So bản <b>INT8</b> với bản <b>OpenVINO FP32</b> của cùng một mô hình.</p><ul><li><b>3,2× nhỏ hơn:</b> tệp mô hình từ 10,4 MB còn 3,3 MB. Mỗi trọng số từ 4 byte còn 1 byte. Không đạt đủ 4 lần vì một số phần vẫn giữ số thực.</li><li><b>2,15× nhanh hơn:</b> mỗi khung hình từ 30 ms còn 14 ms. CPU tính được nhiều số nguyên 8 bit cùng lúc.</li></ul><p>So với bản PyTorch gốc thì INT8 nhanh hơn khoảng 5,7 lần (80 ms xuống 14 ms).</p>`,
+ say:"Sau lượng tử hóa, mô hình nhẹ hơn 3,2 lần và nhanh hơn 2,15 lần so với bản OpenVINO FP32, còn độ chính xác chỉ giảm 0,13 điểm phần trăm.",src:[[O+"bench_t4.json","median_ms và size_mb của FP32",30],[O+"bench_t4.json","median_ms và size_mb của INT8",51]]},
+{id:"dungluong",up:"int8",ask:"2026-12-17#02",t:"Dung lượng 5,3 / 10,4 / 3,3 MB ở đâu ra?",h:`<p>Là <b>kích thước thật của tệp mô hình</b> trên ổ đĩa, do <code>bench.py</code> đọc. Với OpenVINO, cộng hai tệp: <code>.bin</code> (trọng số) và <code>.xml</code> (cấu trúc mạng).</p><table><thead><tr><th>Bản</th><th>Tệp</th><th>Tổng</th></tr></thead><tbody><tr><td>PyTorch</td><td>ft_v1.pt</td><td>5,27 MB</td></tr><tr><td>OpenVINO FP32</td><td>.bin 10,08 + .xml 0,30</td><td>10,38 MB</td></tr><tr><td>OpenVINO INT8</td><td>.bin 2,65 + .xml 0,64</td><td>3,29 MB</td></tr></tbody></table><p>Kiểm tra bằng phép nhân, mô hình có 2.624.080 tham số:</p><ul><li>FP32, 4 byte mỗi số: khoảng 10 MB</li><li>FP16, 2 byte: khoảng 5 MB</li><li>INT8, 1 byte: khoảng 2,5 MB</li></ul><div class="warn"><b>Vì sao PyTorch FP32 chỉ 5,3 MB?</b> Ultralytics lưu tệp .pt ở dạng FP16 cho gọn, còn khi chạy trên CPU thì đổi lại thành FP32. Vì vậy 3,2× là so với OpenVINO FP32. So với tệp .pt thì INT8 chỉ nhỏ hơn khoảng 1,6×.</div><p>Ảnh 416 có dung lượng gần như bằng ảnh 640, vì đổi kích thước ảnh chỉ làm giảm phép tính, không làm giảm số tham số.</p>`,
+ say:"Đây là kích thước tệp mô hình trên ổ đĩa. Bản PyTorch nhỏ hơn OpenVINO FP32 vì thư viện lưu trọng số ở dạng 16 bit, khi chạy mới đổi lại 32 bit.",src:[[O+"bench_t4.json","size_mb của PyTorch; hai bản OpenVINO ở dòng 28 và 49",7],[O+"bench_t4_416.json","size_mb ở ảnh 416",7],["code/optimize/bench.py","Nơi tính dung lượng tệp",61]]},
+{id:"bang21",up:"int8",ask:"2026-12-17#03",t:"Bảng 5 phiên bản ở slide 21 nghĩa là gì?",h:`<p>Bảng so sánh cùng một mô hình ở năm dạng. Số 640 và 416 là cạnh ảnh đầu vào. Dòng đỏ là bản nhóm chọn cho ứng dụng.</p><table><thead><tr><th>Cột</th><th>Ý nghĩa</th><th>Tốt khi</th></tr></thead><tbody><tr><td>Dung lượng</td><td>Kích thước tệp mô hình trên ổ đĩa</td><td>Thấp</td></tr><tr><td>mAP@50–95</td><td>Độ chính xác trên 1.945 ảnh kiểm thử, thang 0 đến 1</td><td>Cao</td></tr><tr><td>Trung vị</td><td>Một nửa số khung chạy nhanh hơn mức này</td><td>Thấp</td></tr><tr><td>p95</td><td>95% số khung chạy nhanh hơn mức này, cho biết lúc chậm</td><td>Thấp</td></tr><tr><td>RAM mô hình</td><td>Bộ nhớ tăng thêm khi nạp và chạy mô hình, không phải RAM của cả ứng dụng</td><td>Thấp</td></tr><tr><td>CAVIAR test</td><td>Số lượt báo đúng trên 14 lượt của 5 video kiểm thử, ngưỡng 0,5</td><td>Cao</td></tr><tr><td>Cửa hàng</td><td>Số lượt báo đúng / số lần báo nhầm, trên 63 lượt. 43 / 3 là đúng 43, nhầm 3</td><td>Đúng cao, nhầm thấp</td></tr></tbody></table><p><b>Đọc dòng INT8, 640:</b> tệp 3,3 MB; mAP 0,3432; thường mất 14 ms mỗi khung, 95% số khung dưới 16 ms; thêm khoảng 100 MB RAM; báo đúng 13/14 lượt CAVIAR và 43/63 lượt cửa hàng, nhầm 3 lần.</p><div class="warn">Cột CAVIAR cũng đo ở <b>ngưỡng 0,5</b> dù tiêu đề không ghi. Khi không lọc, INT8 640 báo đủ 14/14.</div>`,
+ say:"Từ trên xuống, INT8 ở ảnh 640 cân bằng nhất: nhẹ và nhanh hơn rõ rệt, trong khi độ chính xác gần như giữ nguyên. Ảnh 416 nhanh hơn nữa nhưng bỏ sót nhiều.",src:[[O+"bench_t4.json","Dung lượng, trung vị, p95, RAM của ba bản 640"],[O+"bench_t4_416.json","Các số đó của hai bản 416"],[R+"ov_int8_c300/image_metrics_test.json","mAP. Đổi tên thư mục để xem bản khác",8],[R+"so_sanh_fp32_int8.json","Lượt đúng và nhầm của INT8 640",162],[R+"so_sanh_416.json","Lượt đúng và nhầm của hai bản 416",34]]},
+{id:"cachdo",up:"int8",ask:"2026-12-16#04",t:"Các con số INT8 đo ra sao?",h:`<ul><li><b>Tốc độ:</b> cùng 295 khung hình, CPU 4 luồng, chạy khởi động 30 lần rồi mới đo, lấy trung vị. Chỉ tính thời gian của mô hình.</li><li><b>mAP:</b> đo trên 1.945 ảnh kiểm thử, không dùng khi huấn luyện.</li><li><b>96 lượt:</b> 19 lượt CAVIAR phát triển, 14 lượt CAVIAR kiểm thử, 63 lượt cửa hàng.</li></ul><p>Chạy lại cho thầy xem, lệnh này chỉ in ra màn hình:</p><pre>python code/optimize/bench.py --model openvino_int8 --threads 4</pre><div class="warn">Đừng dùng <code>--all</code> khi đang báo cáo, vì sẽ ghi đè tệp kết quả cũ.</div>`,
+ say:"Cả ba phiên bản được đo trên cùng 295 khung hình, cùng máy, CPU giới hạn bốn luồng, và lấy giá trị trung vị.",src:[["code/optimize/bench.py","Code đo tốc độ"],["code/baseline/eval_images.py","Code đo mAP"],["code/baseline/compare_variants.py","Code đếm lượt báo đúng"]]},
+{id:"congthuc",up:"int8",t:"Công thức lượng tử hóa",h:`<p><code>q = clamp(round(x / s) + z, −128, 127)</code></p><ul><li><b>x</b>: số thực ban đầu</li><li><b>s</b>: hệ số tỷ lệ</li><li><b>z</b>: điểm không, số nguyên ứng với giá trị 0</li><li><b>clamp</b>: giữ kết quả trong khoảng −128 đến 127</li></ul><p>Đổi ngược lại: <code>x̂ = s · (q − z)</code>. Chênh lệch giữa x và x̂ là sai số lượng tử hóa.</p>`,img:[[F+"h2_2_luong_tu_hoa.png","Chọn khoảng giá trị và sai số làm tròn"]]},
+{id:"ptq",up:"int8",t:"Vì sao PTQ mà không QAT?",h:`<p><b>PTQ</b> lượng tử hóa sau khi huấn luyện, chỉ cần vài trăm ảnh hiệu chuẩn. <b>QAT</b> phải huấn luyện lại có mô phỏng lượng tử hóa.</p><p>Với PTQ, mAP@50–95 chỉ giảm 0,13 điểm phần trăm nên chưa cần tới QAT.</p>`,say:"PTQ chỉ cần 300 ảnh và vài phút, mAP giảm 0,13 điểm nên chưa cần QAT. QAT là hướng mở rộng."},
+{id:"hieuchuan",up:"int8",t:"Ảnh hiệu chuẩn để làm gì?",h:`<p>Để biết giá trị trong mạng thường nằm trong khoảng nào, từ đó chọn s và z. Không cần nhãn.</p><table><thead><tr><th>Số ảnh</th><th>mAP@50–95</th></tr></thead><tbody><tr><td>100</td><td>0,3425</td></tr><tr><td>300 (chọn)</td><td>0,3432</td></tr><tr><td>500</td><td>0,3429</td></tr></tbody></table><p>Ảnh lấy ngẫu nhiên từ tập kiểm định, không dùng tập kiểm thử.</p>`,src:[["code/optimize/export_openvino.py","Chọn ảnh hiệu chuẩn và xuất mô hình",21]]},
+{id:"a416",up:"int8",t:"Sao không dùng ảnh 416?",h:`<p>Ảnh 416 chỉ mất 8 ms mỗi khung, nhưng mAP@50–95 giảm từ 0,343 xuống 0,309. Trên video cửa hàng, số lượt báo đúng từ 43 còn 24.</p><p>Ảnh 640 đã đủ nhanh nên nhóm giữ lại.</p>`,say:"Ảnh 416 nhanh hơn nhưng mất khoảng 3,5 điểm mAP, trong khi 640 đã đủ thời gian thực.",src:[[O+"bench_t4_416.json","median_ms của INT8 ở 416",30],[R+"so_sanh_416.json","INT8 416, ngưỡng 0,5",98]]},
+
+{id:"dulieu",up:"goc",t:"Dữ liệu",h:`<p>Ba nguồn: ảnh Human Dataset, video CAVIAR và video cửa hàng giày. Video để chỉnh tham số luôn tách riêng với video để kiểm thử.</p>`},
+{id:"human",up:"dulieu",t:"Human Dataset",h:`<p>17.643 ảnh sau khi loại 111 ảnh trùng: 13.754 huấn luyện, 1.944 kiểm định, 1.945 kiểm thử.</p><p>Bộ gốc không có tập kiểm thử, nên nhóm chia đôi tập kiểm định.</p>`,src:[["work/ket_qua_kiem_tra_dataset.md","Kết quả kiểm tra bộ ảnh"],["Dataset/moves.csv","Danh sách ảnh đã chuyển hoặc loại"]]},
+{id:"caviar",up:"dulieu",t:"CAVIAR",h:`<p>10 video từ một camera nhìn từ trên xuống, có 33 lượt xâm nhập.</p><ul><li><b>5 video phát triển</b> (19 lượt): chỉnh tham số, trích khung hình huấn luyện.</li><li><b>5 video kiểm thử</b> (14 lượt): chỉ để đánh giá cuối.</li></ul><p>Nhãn sự kiện tạo từ khung bao do tác giả bộ dữ liệu gán.</p>`,src:[["Videos/CAVIAR/events_gt.csv","33 lượt vào vùng"],["Videos/CAVIAR/split.json","Cách chia hai tập"]]},
+{id:"shop",up:"dulieu",t:"Video cửa hàng giày",h:`<p>2 video camera thật, 63 lượt: Z1 (bục trưng bày) 2 lượt, Z3 (lối đi) 61 lượt. Chỉ dùng để kiểm thử.</p><p>Z1 gán tay. Z3 do YOLO11x gợi ý rồi xem lại từng lượt.</p><div class="warn">Nhãn chưa được người thứ hai kiểm tra chéo. Báo cáo có ghi hạn chế này, nên nói thật nếu thầy hỏi.</div>`,img:[[F+"h3_3_vung_cua_hang.png","Hai vùng cấm Z1 và Z3"]],src:[["Videos/cua_hang_giay/events_gt.csv","63 lượt vào vùng"]]},
+{id:"gannhan",up:"shop",ask:"2026-12-17#01",t:"Công cụ gán nhãn là gì, gán thế nào?",h:`<p><b>Công cụ</b> là <code>label_tool.py</code>, viết bằng OpenCV. Cho tua video từng khung, bấm <b>E</b> khi điểm chân vào vùng và <b>X</b> khi ra. Mỗi lượt thành một dòng trong <code>events_gt.csv</code>.</p><p>Đây là nhãn <b>thời điểm vào và ra vùng cấm</b> để chấm điểm hệ thống, không phải vẽ khung bao để huấn luyện.</p><table><thead><tr><th>Video</th><th>Nhãn hiện có tạo thế nào</th><th>Số lượt</th></tr></thead><tbody><tr><td>CAVIAR</td><td>Script tính từ khung bao do tác giả bộ dữ liệu gán</td><td>33</td></tr><tr><td>Cửa hàng, Z1</td><td>Xem ảnh cắt từ video, phóng to chỗ khó, ghi tay</td><td>2</td></tr><tr><td>Cửa hàng, Z3</td><td>YOLO11x gợi ý 79 lượt, xem lại bằng ảnh ghép 0,5 giây một ô, gộp lượt bị đổi ID và bỏ lượt sai</td><td>61</td></tr></tbody></table><div class="warn">63 nhãn cửa hàng đều đang là <code>verified = 0</code>: bước xem lại do trợ lý AI làm, <b>chưa có thành viên nào kiểm tra</b> bằng công cụ. Đừng nói nhãn được gán bằng <code>label_tool.py</code> khi chưa làm bước này.</div>`,
+ say:"Nhãn cửa hàng được gán bán tự động: YOLO11x gợi ý lượt vào ra, sau đó xem lại bằng ảnh ghép và chỉnh sửa. YOLO11x khác với YOLO11n là mô hình được đánh giá.",src:[["code/labeling/label_tool.py","Công cụ gán nhãn bằng phím"],["Videos/cua_hang_giay/HUONG_DAN_GAN_NHAN.md","Hướng dẫn và phím tắt"],["code/labeling/preannotate_z3.py","YOLO11x gợi ý lượt ở Z3"],["code/labeling/finalize_z3.py","Các chỗ gộp, bỏ và sửa"],["code/labeling/make_gt_events.py","Tạo nhãn CAVIAR"],["Videos/cua_hang_giay/events_gt.csv","63 nhãn, cột verified"]]},
+{id:"finetune",up:"dulieu",t:"Fine-tune thế nào?",h:`<p>50 epoch, ảnh 640, batch 16, khoảng 2,5 giờ trên RTX 3050 Ti. Bản tốt nhất ở epoch 40.</p><p>Ngoài Human Dataset, nhóm thêm 1.412 khung hình CAVIAR để mô hình quen góc nhìn từ trên xuống.</p><p>Phải giữ 80 tên lớp COCO. Nếu khai báo một lớp, phần phân loại bị khởi tạo lại và mô hình gần như không nhận ra người.</p>`,img:[[F+"h3_6_huan_luyen.png","Quá trình huấn luyện"]],src:[["code/train/runs/ft_v1/results.csv","Chỉ số từng epoch",41],["code/train/train_ft.py","Cấu hình huấn luyện"]]},
+
+{id:"ftcaigi",up:"finetune",ask:"2026-12-17#05",t:"Fine-tune là chỉnh cái gì của YOLO?",h:`<p>Là chỉnh <b>trọng số</b>, tức khoảng 2,6 triệu con số bên trong YOLO11n. Cấu trúc mạng giữ nguyên.</p><table><thead><tr><th>Thay đổi</th><th>Giữ nguyên</th></tr></thead><tbody><tr><td>Giá trị trọng số ở mọi phần của mạng, không đóng băng lớp nào</td><td>Số lớp, số tham số, 80 tên lớp COCO</td></tr></tbody></table><p><b>Cách làm:</b> bắt đầu từ <code>yolo11n.pt</code> đã học trên COCO, cho xem thêm ảnh người của Human Dataset và CAVIAR. Mỗi lần đoán sai, trọng số được chỉnh một chút. Lặp lại 50 epoch.</p><p>Không chỉnh ByteTrack, quy tắc điểm chân hay 8 khung, vì các phần đó không học từ dữ liệu.</p>`,
+ say:"Nhóm chỉnh trọng số của YOLO11n, không đổi cấu trúc mạng. Mô hình khởi đầu từ trọng số COCO rồi học thêm ảnh người, đặc biệt là góc nhìn từ trên xuống.",src:[["code/train/train_ft.py","Nạp yolo11n.pt rồi huấn luyện"],["code/train/runs/ft_v1/args.yaml","freeze: null nghĩa là không đóng băng lớp nào",32]]},
+{id:"doctrain",up:"finetune",ask:"2026-12-17#06",t:"Đọc kết quả huấn luyện ở tệp nào?",h:`<p>Mở <code>code/train/runs/ft_v1/results.csv</code>. Mỗi dòng là một epoch. Dòng 1 là tên cột, nên epoch 40 ở dòng 41.</p><table><thead><tr><th>Cột</th><th>Ý nghĩa</th><th>Epoch 1</th><th>Epoch 40</th></tr></thead><tbody><tr><td>train/box_loss</td><td>Sai số vị trí khung bao, càng thấp càng tốt</td><td>1,492</td><td>1,352</td></tr><tr><td>train/cls_loss</td><td>Sai số nhận ra người, càng thấp càng tốt</td><td>1,340</td><td>1,126</td></tr><tr><td>metrics/mAP50(B)</td><td>mAP@50, càng cao càng tốt</td><td>0,520</td><td>0,607</td></tr><tr><td>metrics/mAP50-95(B)</td><td>mAP@50–95, càng cao càng tốt</td><td>0,269</td><td>0,345</td></tr></tbody></table><p>Epoch 40 có mAP@50–95 cao nhất nên được lưu thành <code>best.pt</code>.</p><div class="warn">Số trong tệp này đo trên <b>tập kiểm định</b> lúc huấn luyện. Số trên slide (0,604 và 0,345) đo trên <b>tập kiểm thử</b>, nằm ở <code>image_metrics_test.json</code>.</div>`,img:[[F+"h3_6_huan_luyen.png","Biểu đồ vẽ từ tệp này"]],
+ say:"Mô hình tốt nhất ở epoch 40, chọn theo mAP trên tập kiểm định. Kết quả báo cáo được đo riêng trên tập kiểm thử.",src:[["code/train/runs/ft_v1/results.csv","Epoch 40",41],[R+"ft_v1/image_metrics_test.json","Kết quả trên tập kiểm thử",7]]},
+
+{id:"danhgia",up:"goc",t:"Kết quả đánh giá",h:`<p>Đánh giá ở hai cấp: mô hình trên ảnh (mAP) và hệ thống trên video (số lượt báo đúng, báo nhầm, độ trễ).</p>`},
+{id:"map",up:"danhgia",ask:"2026-12-16#09",t:"mAP là gì?",h:`<p><b>mAP</b> (mean Average Precision) là điểm từ 0 đến 1, cho biết mô hình phát hiện người <b>đúng và đủ</b> đến đâu. Càng cao càng tốt.</p><ul><li><b>Precision:</b> trong các khung mô hình vẽ ra, bao nhiêu phần là đúng.</li><li><b>Recall:</b> trong số người có thật, tìm được bao nhiêu phần.</li><li><b>IoU:</b> độ chồng lấn giữa khung dự đoán và khung chuẩn, dùng để quyết định khung đó đúng hay sai.</li></ul><p>Hạ ngưỡng tin cậy thì recall tăng nhưng precision thường giảm. <b>AP</b> gộp mọi mức ngưỡng thành một số, là diện tích dưới đường precision–recall. mAP là trung bình AP của các lớp. Đồ án chỉ đánh giá lớp người nên mAP chính là AP của lớp người.</p><table><thead><tr><th>Chỉ số</th><th>Khi nào tính là đúng</th><th>Sau fine-tune</th></tr></thead><tbody><tr><td>mAP@50</td><td>IoU từ 0,5</td><td>0,604</td></tr><tr><td>mAP@50–95</td><td>Trung bình 10 mức IoU, từ 0,5 đến 0,95</td><td>0,345</td></tr></tbody></table><div class="warn">mAP 0,604 <b>không</b> có nghĩa là “đúng 60,4% số người”.</div>`,
+ say:"mAP đo khả năng phát hiện đúng và đủ người, gộp cả precision và recall ở mọi ngưỡng tin cậy. Sau fine-tune, mAP@50 tăng từ 0,549 lên 0,604.",src:[[R+"ft_v1/image_metrics_test.json","mAP sau fine-tune",7],[R+"pretrained_fp32/image_metrics_test.json","mAP trước fine-tune",7]]},
+{id:"maptinh",up:"map",ask:"2026-12-16#10",t:"mAP tính như thế nào?",h:`<p>Ví dụ tự đặt để dễ hiểu: ảnh có <b>4 người thật</b>, mô hình vẽ <b>5 khung</b>.</p><p><b>Bước 1. Chấm đúng hay sai bằng IoU.</b><br><code>IoU = diện tích phần chung ÷ diện tích phần gộp</code><br>Phần chung 15.000, phần gộp 25.000 điểm ảnh thì IoU = 0,6. Với mAP@50 là đúng vì 0,6 ≥ 0,5. Mỗi người thật chỉ được ghép với một khung.</p><p><b>Bước 2. Xếp theo độ tin cậy giảm dần, cộng dồn số khung đúng.</b></p><table><thead><tr><th>Khung</th><th>Tin cậy</th><th>Kết quả</th><th>Precision</th><th>Recall</th></tr></thead><tbody><tr><td>1</td><td>0,9</td><td>Đúng</td><td>1/1 = 1,00</td><td>1/4 = 0,25</td></tr><tr><td>2</td><td>0,8</td><td>Đúng</td><td>2/2 = 1,00</td><td>2/4 = 0,50</td></tr><tr><td>3</td><td>0,7</td><td>Sai</td><td>2/3 = 0,67</td><td>2/4 = 0,50</td></tr><tr><td>4</td><td>0,6</td><td>Đúng</td><td>3/4 = 0,75</td><td>3/4 = 0,75</td></tr><tr><td>5</td><td>0,5</td><td>Sai</td><td>3/5 = 0,60</td><td>3/4 = 0,75</td></tr></tbody></table><p><b>Bước 3. Tính diện tích dưới đường precision–recall.</b></p><svg viewBox="0 0 340 205" role="img" aria-label="Diện tích dưới đường precision–recall của ví dụ" style="width:100%;max-width:380px;display:block;font-size:13px" fill="currentColor"><path d="M50 20H170V57.5H230V170H50Z" fill="var(--blue)" fill-opacity=".25"/><path d="M50 20H170V57.5H230V170" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="M50 10V170H300" fill="none" stroke="currentColor"/><g text-anchor="end"><text x="44" y="25">1</text><text x="44" y="62">0,75</text><text x="44" y="174">0</text></g><g text-anchor="middle"><text x="110" y="187">0,25</text><text x="170" y="187">0,5</text><text x="230" y="187">0,75</text><text x="290" y="187">1</text><text x="110" y="100">0,5 × 1</text><text x="200" y="112">0,25 ×</text><text x="200" y="128">0,75</text><text x="170" y="203">Recall</text></g><text x="56" y="12">Precision</text></svg><p>AP = 0,5 × 1 + 0,25 × 0,75 = <b>0,69</b>. Đoạn cuối bằng 0 vì người thứ tư không được tìm thấy.</p><p><b>Bước 4. Lấy trung bình.</b></p><ul><li><b>mAP@50:</b> trung bình AP của các lớp. Đồ án chỉ có lớp người nên bằng luôn AP đó.</li><li><b>mAP@50–95:</b> làm lại từ bước 1 với IoU 0,50; 0,55; …; 0,95 rồi lấy trung bình 10 kết quả.</li></ul><p>Trong đồ án, các khung của cả 1.945 ảnh kiểm thử được xếp chung một danh sách. Thư viện Ultralytics tính diện tích bằng 101 điểm nên ví dụ này ra 0,68, lệch rất ít so với tính tay.</p>`,
+ say:"Mỗi khung được chấm đúng hay sai bằng IoU, rồi xếp theo độ tin cậy để vẽ đường precision–recall. AP là diện tích dưới đường đó, còn mAP@50–95 là trung bình ở mười mức IoU.",src:[["code/baseline/eval_images.py","Gọi hàm đánh giá của Ultralytics trên tập kiểm thử",18]]},
+{id:"map06",up:"map",t:"Sao mAP chỉ khoảng 0,6?",h:`<p>Nhãn của Human Dataset có khung bao trùm cả nhóm người, có cả tranh và tượng. Vì vậy nhóm đánh giá thêm bằng số lượt cảnh báo trên video.</p>`,say:"Nhãn của bộ ảnh này chưa thật sạch nên mAP không cao, vì vậy nhóm em đánh giá thêm trên video bằng số lượt cảnh báo."},
+{id:"noiluu",up:"danhgia",ask:"2026-12-17#04",t:"Tệp kết quả nằm ở đâu? YOLO11 có kết quả không?",h:`<p>Kết quả nằm ở <b>ba nơi</b>:</p><table><thead><tr><th>Thư mục</th><th>Chứa gì</th></tr></thead><tbody><tr><td><code>code/optimize/results</code></td><td>Tốc độ, dung lượng, RAM</td></tr><tr><td><code>code/baseline/results</code></td><td>Độ chính xác: mAP trên ảnh, lượt báo đúng và nhầm trên video. Mỗi bản mô hình một thư mục</td></tr><tr><td><code>code/train/runs/ft_v1</code></td><td>Nhật ký huấn luyện 50 epoch</td></tr></tbody></table><p><b>Mọi kết quả đều là của YOLO11n</b>: <code>pretrained_fp32</code> là bản gốc, <code>ft_v1</code> là bản đã fine-tune, <code>ov_...</code> là bản fine-tune đổi sang OpenVINO.</p><table><thead><tr><th>Chỉ số</th><th>YOLO11n gốc</th><th>Sau fine-tune</th></tr></thead><tbody><tr><td>mAP@50</td><td>0,5495</td><td>0,6044</td></tr><tr><td>mAP@50–95</td><td>0,3189</td><td>0,3454</td></tr><tr><td>CAVIAR, 33 lượt</td><td>đúng 2, nhầm 20</td><td>đúng 32, nhầm 6</td></tr><tr><td>Cửa hàng, 63 lượt, chưa lọc</td><td>đúng 57, nhầm 35</td><td>đúng 54, nhầm 37</td></tr></tbody></table><div class="warn">Trên video cửa hàng, khi chưa lọc, fine-tune <b>không</b> tốt hơn bản gốc. <b>YOLO11x</b> không có kết quả đánh giá, vì chỉ dùng để gợi ý nhãn.</div>`,
+ say:"Mọi kết quả đều đo trên YOLO11n, gồm bản gốc, bản fine-tune và các bản OpenVINO. Fine-tune giúp CAVIAR tăng từ 2 lên 32 trên 33 lượt.",src:[[R+"pretrained_fp32/image_metrics_test.json","mAP của YOLO11n gốc",7],[R+"ft_v1/image_metrics_test.json","mAP sau fine-tune",7],[R+"pretrained_fp32/summary.json","CAVIAR của bản gốc, mục all",22],[R+"ft_v1/summary.json","CAVIAR sau fine-tune, mục all",22],[R+"pretrained_fp32/shop_summary.json","Cửa hàng của bản gốc, mục total",44],[R+"ft_v1/shop_summary.json","Cửa hàng sau fine-tune, mục total",44],["code/train/runs/ft_v1/results.csv","Nhật ký từng epoch"]]},
+{id:"kqcaviar",up:"danhgia",t:"Trên CAVIAR",h:`<p>Trước fine-tune báo đúng 2/33 lượt, sau fine-tune 32/33. Riêng 5 video kiểm thử đạt 14/14, độ trễ khoảng 0,3 giây.</p><p>Mô hình gốc kém vì người nhìn từ trên xuống chỉ cao 20–45 điểm ảnh, và ghế sofa bị nhận nhầm là người.</p>`,img:[[F+"h4_3_so_sanh_phat_hien.png","Trước và sau fine-tune"]],src:[[R+"pretrained_fp32/summary.json","Trước fine-tune, mục all",22],[R+"ft_v1/summary.json","Sau fine-tune, mục all",22]]},
+{id:"kqshop",up:"danhgia",t:"Trên video cửa hàng",h:`<p>Mô hình chưa từng học cảnh này. Khi chưa lọc: 54/63 lượt đúng, 37 lần báo nhầm. Phần lớn báo nhầm ở Z1 do nhìn quần áo treo thành người.</p>`,img:[[F+"h4_4_bao_nham_Z1.png","Các lần báo nhầm ở Z1"]],src:[[R+"ft_v1/shop_summary.json","Mục total",44]]},
+{id:"tincay",up:"danhgia",ask:"2026-12-16#11",t:"Ngưỡng tin cậy 0,5 hay 0,7 là gì?",h:`<p>Với mỗi khung bao, mô hình cho một <b>độ tin cậy</b> từ 0 đến 1: nó chắc đến đâu rằng đó là người. <b>Ngưỡng</b> là mức tối thiểu để hệ thống chấp nhận khung đó.</p><table><thead><tr><th>Độ tin cậy</th><th>Ngưỡng 0,5</th><th>Ngưỡng 0,7</th></tr></thead><tbody><tr><td>0,85</td><td>Tính</td><td>Tính</td></tr><tr><td>0,60</td><td>Tính</td><td>Bỏ qua</td></tr><tr><td>0,35</td><td>Bỏ qua</td><td>Bỏ qua</td></tr></tbody></table><p>Kết quả đo trên video của nhóm, bản PyTorch sau fine-tune:</p><table><thead><tr><th>Ngưỡng</th><th>CAVIAR kiểm thử: đúng / nhầm</th><th>Cửa hàng: đúng / nhầm</th></tr></thead><tbody><tr><td>0,25</td><td>14/14 / 1</td><td>54/63 / 37</td></tr><tr><td><b>0,5 (chọn)</b></td><td>14/14 / 0</td><td>42/63 / 2</td></tr><tr><td>0,7</td><td>12/14 / 0</td><td>9/63 / 0</td></tr></tbody></table><p>Ngưỡng 0,7 không còn báo nhầm nhưng bỏ sót quá nhiều. Khung dưới ngưỡng bị coi như mất dấu, không được đếm vào 8 khung xác nhận.</p><div class="warn">Đừng nhầm với số 50 trong <b>mAP@50</b>. Số đó là mức chồng lấn IoU giữa hai khung, không phải độ tin cậy.</div>`,
+ say:"Ngưỡng tin cậy là mức chắc chắn tối thiểu để hệ thống chấp nhận một người. Ngưỡng 0,7 hết báo nhầm nhưng bỏ sót nhiều, nên nhóm em dùng 0,5.",img:[[F+"h4_5_danh_doi_nguong.png","Số lượt đúng và báo nhầm theo từng ngưỡng"]],src:[["work/report/fig/tradeoff.json","Mỗi dòng: ngưỡng, đúng và nhầm CAVIAR, đúng và nhầm cửa hàng"],["code/core/alarm.py","Nơi bỏ qua khung dưới ngưỡng",64]]},
+{id:"nguong",up:"danhgia",t:"Vì sao chọn ngưỡng 0,5?",h:`<p>Nhóm thử 54 tổ hợp bộ lọc, <b>chỉ chọn trên 5 video CAVIAR phát triển</b>: giữ nhiều lượt đúng nhất, rồi ít báo nhầm nhất.</p><p>Trên video cửa hàng, ngưỡng 0,5 giảm báo nhầm từ 37 xuống 2, nhưng lượt đúng giảm từ 54 xuống 42. Vì là đánh đổi nên ứng dụng để thanh trượt.</p>`,say:"Ngưỡng 0,5 được chọn trên video phát triển, không dựa vào tập kiểm thử. Ngưỡng cao thì ít báo nhầm nhưng dễ bỏ sót.",img:[[F+"h4_5_danh_doi_nguong.png","Đánh đổi theo ngưỡng"]],src:[[R+"ft_v1/filter_grid.csv","Kết quả 54 tổ hợp"],[R+"ft_v1/filter_result.json","Cấu hình được chọn và kết quả"]]},
+{id:"walk2",up:"danhgia",t:"Sao INT8 sót một lượt ở Walk2?",h:`<p>Lượt đó ở sát mép vùng và độ tin cậy dưới ngưỡng. Ngưỡng từ 0,45 trở xuống thì báo được, nhưng chọn như vậy là dựa vào tập kiểm thử nên nhóm không làm.</p>`,src:[[R+"nguong_rieng.json","Dò ngưỡng riêng cho FP32 và INT8"]]},
+
+{id:"baibao",up:"danhgia",t:"So với các nghiên cứu khác?",h:`<table><thead><tr><th>Nghiên cứu</th><th>Chất lượng</th><th>Tốc độ</th></tr></thead><tbody><tr><td>[1] YOLOv8n, 2024</td><td>mAP@50 92,2% trên ảnh</td><td>15,6 FPS, CPU i5</td></tr><tr><td>[2] YOLOv11 + ByteTrack, 2025</td><td>Precision 94,2%, recall 90,4%</td><td>25–32 FPS, CPU</td></tr><tr><td>Đồ án</td><td>mAP@50 60,4% trên ảnh</td><td>INT8: 71 FPS phần mô hình, 39–54 FPS cả hệ thống</td></tr></tbody></table><p>Dữ liệu và cách đánh giá khác nhau nên <b>không so trực tiếp các con số</b>.</p><p>Điểm riêng của đồ án là lượng tử hóa INT8 và đo xem việc này ảnh hưởng thế nào đến khả năng cảnh báo.</p>`,
+ say:"Các bài dùng dữ liệu khác nhau nên nhóm em không so trực tiếp con số. Điểm khác của đồ án là đo ảnh hưởng của lượng tử hóa lên chính việc cảnh báo.",src:[[P1,"Bài [1], trang 9",9],[P2,"Bài [2], trang 8",8]]},
+
+{id:"ungdung",up:"goc",t:"Ứng dụng và bằng chứng",h:`<p>Giao diện PySide6: mở video, vẽ vùng cấm, chọn mô hình, chỉnh ngưỡng, cảnh báo và xem bằng chứng.</p><p>Đứng ở thư mục <code>Claude</code> rồi chạy:</p><pre>python code/app/gui.py</pre>`,img:[[F+"h4_1_giao_dien.png","Giao diện khi đang chạy"]],src:[["code/app/gui.py","Code giao diện"]]},
+{id:"nut",up:"ungdung",ask:"2026-11-19",t:"Các nút trong app để làm gì?",h:`<table><thead><tr><th>Nút</th><th>Chức năng</th></tr></thead><tbody><tr><td>Mở video…</td><td>Chọn video, tự nạp vùng cấm đã lưu nếu có</td></tr><tr><td>Vẽ vùng mới</td><td>Click trái để thêm đỉnh, click phải để đóng vùng, cần ít nhất 3 đỉnh</td></tr><tr><td>Hoàn tất vùng</td><td>Đóng vùng đang vẽ, giống click phải</td></tr><tr><td>Xóa hết vùng</td><td>Bỏ mọi vùng trên màn hình</td></tr><tr><td>Lưu vùng</td><td>Ghi vùng ra tệp <code>.zones.json</code> cạnh video</td></tr><tr><td>Mô hình</td><td>Chọn INT8, OpenVINO FP32 hoặc PyTorch</td></tr><tr><td>Ngưỡng tin cậy</td><td>Cao thì ít báo nhầm nhưng dễ bỏ sót, mặc định 0,50</td></tr><tr><td>Xác nhận</td><td>Số khung liên tiếp trước khi báo, mặc định 8</td></tr><tr><td>Bắt đầu, Tạm dừng, Dừng</td><td>Điều khiển quá trình chạy</td></tr><tr><td>Xem ảnh, Mở clip</td><td>Xem bằng chứng của dòng đang chọn. Nhấp đúp vào dòng cũng mở ảnh</td></tr><tr><td>Mở thư mục, Xuất CSV</td><td>Mở nơi lưu bằng chứng, xuất danh sách vi phạm</td></tr></tbody></table><div class="warn">Đổi ngưỡng khi video đang chạy sẽ không có tác dụng ngay. Phải bấm <b>Dừng</b> rồi <b>Bắt đầu</b> lại.</div>`,src:[["code/app/gui.py","Nơi tạo các nút",211]]},
+{id:"moapp",up:"ungdung",ask:"2026-12-16#03",t:"Mở app bị lỗi thì sao?",h:`<p>Thường do đang đứng sai thư mục. Phải đứng trong thư mục <code>Claude</code>, không phải thư mục cha.</p><pre>cd "D:\\7.UIT\\14.TTNT_Cho_He_Thong_Nhung\\Claude"
+python code/app/gui.py</pre><p>Mở sẵn luôn video demo:</p><pre>python code/app/gui.py "Videos/CAVIAR/Meet_WalkTogether1/Meet_WalkTogether1.mpg"</pre><p>Cách dễ nhất là mở thẳng thư mục <code>Claude</code> trong VS Code rồi mới mở Terminal.</p>`,src:[["README.md","Cách cài và chạy",147]]},
+{id:"sqlite",up:"ungdung",t:"Bằng chứng lưu thế nào?",h:`<p>Mỗi lượt vi phạm là một dòng trong bảng <code>events</code> của SQLite, kèm ảnh toàn cảnh, ảnh cắt người và clip 6 giây.</p><p>Việc ghi chạy ở luồng riêng nên hệ thống chỉ chậm khoảng 4%.</p>`,src:[["code/core/evidence.py","Cấu trúc bảng events",26]]},
+{id:"fps",up:"ungdung",t:"Sao FPS trên app khác báo cáo?",h:`<p>Số 14 ms trong báo cáo chỉ tính phần mô hình, đo với 4 luồng. Ứng dụng tính cả bước theo dõi và thu nhỏ ảnh, và thay đổi theo máy lúc chạy.</p>`},
+
+{id:"baove",up:"goc",t:"Thuyết trình và demo",h:`<p>Tổng đúng <b>10 phút</b>, đã gồm demo 1 phút 15 giây và chưa tính hỏi đáp.</p>`,src:[["Kich ban thuyet trinh va demo.docx","Lời nói đầy đủ từng slide"],["Slide bao cao do an - Final.pptx","20 slide"]]},
+{id:"lichnoi",up:"baove",ask:"2026-12-17#08",t:"Ai nói slide nào?",h:`<table><thead><tr><th>Người nói</th><th>Nội dung</th><th>Thời gian</th></tr></thead><tbody><tr><td>Nhân</td><td>Phần 1, 2 (slide 1–7): tổng quan, lý thuyết</td><td>0:00 – 3:15</td></tr><tr><td>Bảo</td><td>Phần 3 (slide 8–12): thiết kế</td><td>3:15 – 6:00</td></tr><tr><td>Tiễn</td><td>Phần 4, 5 (slide 13–18): demo, kết quả, kết luận</td><td>6:00 – 10:00</td></tr></tbody></table><p>Demo từ 6:10 đến 7:25.</p><p>Ghi chú (Notes) trong tệp slide Final đã theo cách chia này.</p>`,src:[["Kich ban thuyet trinh va demo.docx","Bảng phân chia thời gian"]]},
+{id:"demo",up:"baove",ask:"2026-12-16#02",t:"Demo làm từng bước thế nào?",h:`<p>Demo dài 1 phút 15 giây, chỉ dùng một video.</p><ol><li><b>0:00.</b> Chạy Meet_WalkTogether1 bằng INT8, ngưỡng 0,50. Cảnh báo ở khoảng giây 8, 15 và 27, tổng 5 lượt.</li><li><b>0:35.</b> Video chạy xong, nhấp đúp một dòng để xem ảnh, rồi bấm Mở clip.</li><li><b>1:08.</b> Quay về slide 14.</li></ol><p>Nếu thầy muốn xem thêm: mở Video2, ngưỡng 0,25. Giây 5 báo nhầm ở Z1, giây 9 báo đúng ở Z3. Nâng ngưỡng về 0,50 rồi chạy lại thì hết báo nhầm.</p>`,src:[["Kich ban thuyet trinh va demo.docx","Bảng thao tác và lời nói khi demo"]]},
+{id:"suco",up:"baove",t:"Lúc demo gặp sự cố?",h:`<ul><li><b>App lỗi hoặc đứng:</b> không sửa tại chỗ. Mở video quay sẵn, hoặc quay lại slide 13 và nói theo hình.</li><li><b>Chậm giờ:</b> bỏ bước mở clip trong demo, lướt qua slide 5 và slide 9.</li><li><b>Bảng vi phạm thiếu dòng:</b> bình thường khi video đang chạy, bảng đủ khi chạy xong hoặc bấm Dừng.</li></ul><p>Trước giờ báo cáo: cắm sạc, kiểm tra loa, chạy thử INT8 một lần, và quay sẵn một video demo.</p>`},
+
+{id:"phuluc",up:"baove",ask:"2026-12-17#07",t:"Slide 21, 22 để làm gì?",h:`<p>Là <b>slide dự phòng</b>, chỉ có trong bản cũ <code>Slide bao ve do an.pptx</code>. Bản Final đã bỏ. Mở bản cũ khi thầy hỏi sâu.</p><table><thead><tr><th>Slide</th><th>Mở khi thầy hỏi</th></tr></thead><tbody><tr><td>21</td><td>Đo tốc độ thế nào? Sao không dùng ảnh 416? RAM bao nhiêu? Ngưỡng chọn ra sao?</td></tr><tr><td>22</td><td>So với nghiên cứu khác thì sao? Hệ thống sai ở trường hợp nào? Nhãn lấy từ đâu?</td></tr></tbody></table><p>Khi đang trình chiếu, gõ <b>21</b> rồi Enter để nhảy thẳng tới slide đó.</p><div class="warn">Ở slide 22, dòng Đồ án ghi 14/14 lượt là của bản PyTorch FP32, còn 14 ms là của INT8. INT8 ở ngưỡng 0,5 đạt 13/14.</div>`,
+ say:"Nhóm em có số liệu chi tiết ở phần phụ lục, em xin mở slide đó để trả lời thầy.",src:[["work/slide/build_slides.py","Nội dung hai slide phụ lục",435]]},
+
+{id:"hanche",up:"goc",t:"Hạn chế và hướng phát triển",h:`<ul><li>Dữ liệu bổ sung chỉ từ một cảnh, nên sang cảnh khác còn báo nhầm.</li><li>Điểm chân không bắt được người ngồi trên bục mà chân đặt dưới sàn.</li><li>Chưa chạy trên thiết bị nhúng thật.</li></ul><p>Hướng tiếp theo: thêm dữ liệu nhiều cảnh, ngưỡng riêng cho từng vùng, thử QAT, triển khai lên thiết bị biên.</p>`},
+{id:"pi",up:"hanche",t:"Chạy trên Raspberry Pi được không?",h:`<p>Nhóm chưa thử. Nhóm mới giới hạn 4 luồng CPU để mô phỏng, nên chưa khẳng định được tốc độ trên thiết bị thật.</p>`,say:"Nhóm em chưa thử trên thiết bị thật, mới giới hạn bốn luồng CPU để mô phỏng."},
+];
+
+/* =====================================================================================
+   SỐ TRÊN SLIDE: [slide, số trên slide, ý nghĩa, giá trị gốc / cách tính, [[đường dẫn, dòng]]]
+   ===================================================================================== */
+const SL = {6:"Phát hiện và theo dõi",10:"Dữ liệu",11:"Huấn luyện và lượng tử hóa",12:"Cảnh báo và bằng chứng",13:"Kết quả triển khai",14:"Đánh giá trên CAVIAR",15:"Video cửa hàng và bộ lọc",16:"Đánh giá INT8",17:"Kết luận",21:"Phụ lục 1",22:"Phụ lục 2"};
+const MD = "code/optimize/KET_QUA_TOI_UU.md";
+const NUMS = [
+[6,"2,6 triệu tham số, 6,5 GFLOPs","Kích thước YOLO11n","Số công bố của Ultralytics, nhóm không tự đo",[["work/report/report_content.py"]]],
+[10,"17.643 ảnh","Human Dataset sau khi làm sạch","13.754 + 1.944 + 1.945",[["work/ket_qua_kiem_tra_dataset.md"]]],
+[10,"111 ảnh trùng","Ảnh kiểm định trùng ảnh huấn luyện","Đếm dòng val_duplicates_of_train trong images",[["Dataset/moves.csv"]]],
+[10,"33 lượt (19 + 14)","Lượt xâm nhập CAVIAR","Đếm dòng có enter_frame, chia theo split.json",[["Videos/CAVIAR/events_gt.csv"],["Videos/CAVIAR/split.json"]]],
+[10,"63 lượt (2 + 61)","Lượt xâm nhập cửa hàng","Z1: 2 dòng, Z3: 61 dòng",[["Videos/cua_hang_giay/events_gt.csv"]]],
+[10,"1.412 khung hình","Khung CAVIAR thêm vào huấn luyện","Script in ra số này khi trích khung",[["code/train/extract_caviar_frames.py"],["code/baseline/KET_QUA_MOC.md",37]]],
+[11,"50 epoch, ~2,5 giờ","Thời gian huấn luyện","Chạy hai đợt: 4.203 giây + 4.777 giây",[["code/train/runs/ft_v1/results.csv"]]],
+[11,"mAP@50 0,607 ở epoch 40","Bản tốt nhất trên tập kiểm định","0,60748, dòng của epoch 40",[["code/train/runs/ft_v1/results.csv",41]]],
+[11,"499/499 tham số","Trọng số nhận đủ từ COCO","Chỉ ghi trong tệp ghi chú, log chạy thử đã xóa",[["code/baseline/KET_QUA_MOC.md",38]]],
+[12,"54 tổ hợp","Số cấu hình bộ lọc đã thử","54 dòng dữ liệu",[[R+"ft_v1/filter_grid.csv"]]],
+[12,"Ngưỡng 0,5","Cấu hình được chọn","min_conf = 0.5",[[R+"ft_v1/filter_result.json",3]]],
+[12,"40,7 → 39,1 FPS (~4%)","Ảnh hưởng của việc lưu bằng chứng","(40,7 − 39,1) ÷ 40,7 = 3,9%. Chỉ ghi trong tệp ghi chú",[[MD,62]]],
+[13,"~48–54 FPS","Tốc độ app trên video 2K, INT8","Đọc trên giao diện khi chạy thử, có ảnh chụp, không có tệp đo riêng",[["work/hinh/giao_dien_dang_chay.png"]]],
+[14,"0,549 → 0,604","mAP@50 trên 1.945 ảnh kiểm thử","0,5495 và 0,6044",[[R+"pretrained_fp32/image_metrics_test.json",7],[R+"ft_v1/image_metrics_test.json",7]]],
+[14,"2 → 32/33","Lượt báo đúng trên 10 video","tp trong mục all",[[R+"pretrained_fp32/summary.json",24],[R+"ft_v1/summary.json",24]]],
+[14,"14/14, 0 báo nhầm","5 video kiểm thử, ngưỡng 0,5","Mục loc → test: tp 14, fp 0",[[R+"ft_v1/filter_result.json"]]],
+[14,"3,7 → 0,28 s","Độ trễ cảnh báo (trung vị)","latency_median_s trong mục all. Số 3,7 chỉ tính trên 2 lượt",[[R+"pretrained_fp32/summary.json",29],[R+"ft_v1/summary.json",29]]],
+[15,"54 đúng, 37 nhầm, 217/giờ","Cửa hàng, chưa lọc","Mục total",[[R+"ft_v1/shop_summary.json",44]]],
+[15,"42 đúng, 2 nhầm, 11,7/giờ","Cửa hàng, ngưỡng 0,5","Mục loc → shop → total",[[R+"ft_v1/filter_result.json",176]]],
+[15,"~87–90%","Tỷ lệ báo đúng ở Z3","Sau fine-tune 53/61 = 86,9%; mô hình gốc 55/61 = 90,2%",[[R+"ft_v1/shop_event_eval.csv"],[R+"pretrained_fp32/shop_event_eval.csv"]]],
+[15,"Hai biểu đồ theo ngưỡng","Đánh đổi báo đúng và báo nhầm","Mỗi dòng: ngưỡng, đúng và nhầm CAVIAR, đúng và nhầm cửa hàng",[["work/report/fig/tradeoff.json"]]],
+[16,"3,2× nhỏ hơn","Dung lượng tệp mô hình","10,38 MB ÷ 3,29 MB = 3,16",[[O+"bench_t4.json",28],[O+"bench_t4.json",49]]],
+[16,"2,15× nhanh hơn","Thời gian mỗi khung, 4 luồng","30,04 ms ÷ 13,98 ms = 2,15",[[O+"bench_t4.json",30],[O+"bench_t4.json",51]]],
+[16,"71 FPS","Số khung mỗi giây của INT8","1000 ÷ 13,98 = 71,5",[[O+"bench_t4.json",51]]],
+[16,"−0,13 điểm %","mAP@50–95 của INT8 so với FP32","0,3445 − 0,3432 = 0,0013",[[R+"ov_fp32/image_metrics_test.json",8],[R+"ov_int8_c300/image_metrics_test.json",8]]],
+[16,"75 → 74 / 96","Lượt báo đúng trên 12 video, ngưỡng 0,5","FP32: 18 + 14 + 43; INT8: 18 + 13 + 43",[[R+"so_sanh_fp32_int8.json",98],[R+"so_sanh_fp32_int8.json",162]]],
+[16,"Ảnh 416: 8 ms","Thời gian INT8 ở ảnh 416","7,99 ms",[[O+"bench_t4_416.json",30]]],
+[16,"Mất ~3,5 điểm mAP","mAP@50–95 của INT8, 640 so với 416","0,3432 − 0,3087 = 0,0345",[[R+"ov_int8_c300/image_metrics_test.json",8],[R+"ov_int8_c300_416/image_metrics_test.json",8]]],
+[17,"14/14 lượt, ~0,3 s","5 video CAVIAR kiểm thử","Đo bằng bản PyTorch FP32 sau fine-tune: không lọc 0,28 s, ngưỡng 0,5 là 0,34 s. Bản INT8 đạt 13/14",[[R+"ft_v1/filter_result.json"],[R+"so_sanh_fp32_int8.json",162]]],
+[17,"39–54 FPS toàn hệ thống","Tốc độ cả hệ thống, INT8, video 2K","39,1 FPS đo bằng dòng lệnh có lưu bằng chứng; 54 FPS đọc trên giao diện",[[MD,62],["work/hinh/giao_dien_dang_chay.png"]]],
+[21,"Dung lượng 5,3 / 10,4 / 3,3 MB","Kích thước tệp mô hình trên ổ đĩa","size_mb: 5,27; 10,38; 3,29. Ảnh 416: 10,33 và 3,23. OpenVINO cộng .bin và .xml",[[O+"bench_t4.json",7],[O+"bench_t4.json",28],[O+"bench_t4.json",49],[O+"bench_t4_416.json",7],[O+"bench_t4_416.json",28]]],
+[21,"0,345 / 0,3445 / 0,3432","mAP@50–95, ba bản 640","0,3454; 0,3445; 0,3432",[[R+"ft_v1/image_metrics_test.json",8],[R+"ov_fp32/image_metrics_test.json",8],[R+"ov_int8_c300/image_metrics_test.json",8]]],
+[21,"0,310 / 0,309","mAP@50–95, hai bản 416","0,3096; 0,3087",[[R+"ov_fp32_416/image_metrics_test.json",8],[R+"ov_int8_c300_416/image_metrics_test.json",8]]],
+[21,"80,3 / 88,9; 30,0 / 35,2; 14,0 / 16,0","Trung vị / p95 (ms), ba bản 640","core → median_ms và dòng p95_ms ngay dưới",[[O+"bench_t4.json",9],[O+"bench_t4.json",30],[O+"bench_t4.json",51]]],
+[21,"18,5 / 28,3; 8,0 / 10,6","Trung vị / p95 (ms), hai bản 416","18,52 / 28,31; 7,99 / 10,62",[[O+"bench_t4_416.json",9],[O+"bench_t4_416.json",30]]],
+[21,"RAM ~550 / ~115 / ~100 MB","RAM tăng thêm khi chạy mô hình, ba bản 640","Làm tròn từ hai lần đo: 547,5 và 551,9; 111,7 và 116,6; 101,8 và 101,9",[[O+"bench_t4.json",14],[O+"bench_t0.json",14]]],
+[21,"RAM ~100 / ~93 MB","RAM tăng thêm, hai bản 416","99,5; 93,3",[[O+"bench_t4_416.json",14],[O+"bench_t4_416.json",35]]],
+[21,"14/14, 14/14, 13/14; 42/2, 43/2, 43/3","CAVIAR test và cửa hàng, ba bản 640, ngưỡng 0,5","tp và fp trong mục test và shop",[[R+"so_sanh_fp32_int8.json",34],[R+"so_sanh_fp32_int8.json",98],[R+"so_sanh_fp32_int8.json",162]]],
+[21,"13/14, 12/14; 22/3, 24/3","CAVIAR test và cửa hàng, hai bản 416, ngưỡng 0,5","tp và fp trong mục test và shop",[[R+"so_sanh_416.json",34],[R+"so_sanh_416.json",98]]],
+[21,"FP32 0,50; INT8 0,55","Ngưỡng riêng từng phiên bản","Mục chon, chọn theo video phát triển",[[R+"nguong_rieng.json"]]],
+[22,"[1] mAP@50 92,2%, 15,6 FPS","YOLOv8n của bài báo [1]","Bảng trang 9: 92.2 và 15.62. Số của tác giả, nhóm không tự đo",[[P1,9]]],
+[22,"[2] P 94,2%, R 90,4%, 25–32 FPS","YOLOv11 + ByteTrack của bài báo [2]","Trang 8. Số của tác giả, nhóm không tự đo",[[P2,8]]],
+];
+
+/* ===================================================================================== */
+const $ = s => document.querySelector(s), by = {}, kids = {};
+NODES.forEach(n => { by[n.id] = n; (kids[n.up || ""] ??= []).push(n.id); });
+const local = location.protocol === "file:", dir = decodeURI(location.pathname).replace(/^\/|[^/]*$/g, "");
+const fold = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+const strip = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return d.textContent; };
+const day = d => d.slice(0, 10).split("-").reverse().join("/");
+const path = id => { const p = []; for (let n = by[id]; n; n = by[n.up]) p.unshift(n.id); return p; };
+let open = new Set(["goc"]), sel = "goc", zoom = 1;
+
+const lab = (p, l) => l ? (p.endsWith(".pdf") ? " trang " : " dòng ") + l : "";
+function acts(p, line) {
+  if (p.startsWith("../")) return `<span class="acts"><a href="${encodeURI(p)}${line ? "#page=" + line : ""}" target="_blank" rel="noopener">Mở PDF</a><button data-copy="${p}">Chép đường dẫn</button></span>`;
+  const e = encodeURI(p), h = line && !p.endsWith(".pdf") ? "#L" + line : "";
+  return `<span class="acts">${local ? `<a href="vscode://file/${encodeURI(dir + p)}${line ? ":" + line : ""}">VS Code</a>` : ""}<a href="${REPO}${e}${p.endsWith(".md") && h ? "?plain=1" : ""}${h}" target="_blank" rel="noopener">GitHub</a><button data-copy="${p}">Chép đường dẫn</button></span>`;
+}
+function draw() {
+  const c = $("#canvas"), vis = []; c.innerHTML = "";
+  (function walk(id, d) { vis.push([id, d]); if (open.has(id)) (kids[id] || []).forEach(k => walk(k, d + 1)); })("goc", 0);
+  const el = {}, wid = [];
+  for (const [id, d] of vis) {
+    const n = by[id], b = document.createElement("button"), k = (kids[id] || []).length;
+    b.className = `node d${d}${n.ask ? " ask" : ""}${id === sel ? " sel" : ""}`; b.dataset.id = id;
+    b.innerHTML = `<span>${n.t}</span>${k ? `<i>${open.has(id) ? "−" : "+" + k}</i>` : ""}`;
+    if (k) b.setAttribute("aria-expanded", open.has(id));
+    c.append(b); el[id] = b; wid[d] = Math.max(wid[d] || 0, b.offsetWidth);
+  }
+  const X = [24]; wid.forEach((w, i) => X[i + 1] = X[i] + w + 56);
+  let y = 24; const pos = {};
+  (function place(id, d) {
+    const ks = open.has(id) ? kids[id] || [] : [], h = el[id].offsetHeight;
+    if (!ks.length) { pos[id] = y + h / 2; y += h + 12; }
+    else { ks.forEach(k => place(k, d + 1)); pos[id] = (pos[ks[0]] + pos[ks.at(-1)]) / 2; if (d === 0 || d === 1) y += 10; }
+    el[id].style.left = X[d] + "px"; el[id].style.top = pos[id] - h / 2 + "px";
+  })("goc", 0);
+  const on = new Set(path(sel)), W = X.at(-1), H = y + 70;
+  const ln = vis.filter(([id]) => by[id].up).map(([id, d]) => {
+    const u = by[id].up, x1 = X[d - 1] + el[u].offsetWidth, x2 = X[d], m = (X[d - 1] + wid[d - 1] + x2) / 2;
+    return [on.has(id), `M${x1} ${pos[u]}H${X[d - 1] + wid[d - 1]}C${m} ${pos[u]} ${m} ${pos[id]} ${x2} ${pos[id]}`];
+  }).sort((a, b) => a[0] - b[0]);
+  c.insertAdjacentHTML("afterbegin", `<svg width="${W}" height="${H}" aria-hidden="true">${ln.map(([o, p]) => `<path class="${o ? "on" : ""}" d="${p}"/>`).join("")}</svg>`);
+  c.style.width = W + "px"; c.style.height = H + "px"; c.style.transform = `scale(${zoom})`;
+}
+function show() {
+  const n = by[sel], ks = kids[sel] || [], p = path(sel).slice(0, -1);
+  $("#detail").innerHTML =
+    (p.length ? `<p class="crumb">${p.map(i => `<button data-go="${i}">${by[i].t}</button>`).join(" › ")}</p>` : "") +
+    `<h2>${n.t}</h2>` + (n.ask ? `<span class="tag">Nhóm hỏi ngày ${day(n.ask)}</span>` : "") + (n.h || "") +
+    (n.say ? `<h3>Nói với thầy</h3><div class="say"><p>${n.say}</p><span class="acts"><button data-copy="${n.say.replace(/"/g, "&quot;")}">Chép câu này</button></span></div>` : "") +
+    (n.img || []).map(([f, c]) => `<figure><a href="${encodeURI(f)}" target="_blank"><img src="${encodeURI(f)}" alt="${c}"></a><figcaption>${c}</figcaption></figure>`).join("") +
+    (n.src ? `<h3>Mở ở đâu</h3><ul class="src">${n.src.map(([f, w, l]) => `<li><code>${f}</code>${lab(f, l)}<div class="w">${w}</div>${acts(f, l)}</li>`).join("")}</ul>` : "") +
+    (ks.length ? `<h3>Đi tiếp</h3><div class="next">${ks.map(k => `<button class="btn" data-go="${k}">${by[k].t}</button>`).join("")}</div>` : "");
+  $("#detail").scrollTop = 0;
+}
+function focusNode(id) {
+  const b = document.querySelector(`.node[data-id="${id}"]`), s = $("#scroll"); if (!b) return;
+  const x = b.offsetLeft * zoom, y = b.offsetTop * zoom, w = b.offsetWidth * zoom, h = b.offsetHeight * zoom;
+  if (x < s.scrollLeft || x + w > s.scrollLeft + s.clientWidth) s.scrollLeft = x + w / 2 - s.clientWidth / 2;
+  if (y < s.scrollTop || y + h > s.scrollTop + s.clientHeight - 60) s.scrollTop = y + h / 2 - s.clientHeight / 2;
+}
+function go(id, toggle) {
+  if (!by[id]) return;
+  path(id).slice(0, -1).forEach(i => open.add(i));
+  if (toggle && kids[id]) open.has(id) && sel === id ? open.delete(id) : open.add(id);
+  sel = id; view("tree"); draw(); show(); focusNode(id);
+  try { history.replaceState(null, "", "#" + id); } catch {}
+}
+function view(v) {
+  ["tree", "num", "ask"].forEach(k => { $("#v-" + k).hidden = k !== v; document.querySelector(`[data-v=${k}]`).setAttribute("aria-selected", k === v); });
+}
+function nums() {
+  const f = +$("#sl").value; let last = 0, h = `<thead><tr><th>Slide</th><th>Số trên slide</th><th>Giá trị gốc, cách tính</th><th>Tệp nguồn</th></tr></thead><tbody>`;
+  for (const [s, v, m, c, src] of NUMS) {
+    if (f && s !== f) continue;
+    if (s !== last) { h += `<tr class="grp"><th colspan="4">Slide ${s}: ${SL[s]}</th></tr>`; last = s; }
+    h += `<tr><td>${s}</td><td>${v}</td><td>${m}<br><span style="color:var(--muted)">${c}</span></td><td><ul class="src">${src.map(([p, l]) => `<li><code>${p}</code>${lab(p, l)}${acts(p, l)}</li>`).join("")}</ul></td></tr>`;
+  }
+  $("#t-num").innerHTML = h + "</tbody>";
+}
+let tt; function toast(t) { $("#toast").textContent = t; $("#toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("on"), 1500); }
+async function copy(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }
+  toast("Đã chép");
+}
+function find() {
+  const q = fold($("#q").value.trim()), box = $("#hits"); box.hidden = !q; if (!q) return;
+  const w = q.split(/\s+/), hit = NODES.map(n => { const t = fold(n.t), a = fold(n.t + " " + strip(n.h) + " " + (n.say || "")); return [n, w.every(x => t.includes(x)) ? 2 : w.every(x => a.includes(x)) ? 1 : 0]; })
+    .filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  box.innerHTML = hit.length ? hit.map(([n]) => `<button data-go="${n.id}">${n.t}<small>${n.up ? by[n.up].t : "Gốc"}</small></button>`).join("") : `<p>Chưa có mục nào khớp. Thử từ ngắn hơn.</p>`;
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button,a"); if (!e.target.closest(".search")) $("#hits").hidden = true; if (!t) return;
+  if (t.dataset.v) return view(t.dataset.v);
+  if (t.dataset.copy) return copy(t.dataset.copy);
+  if (t.dataset.id) return go(t.dataset.id, true);
+  if (t.dataset.go) { $("#hits").hidden = true; go(t.dataset.go); if (kids[t.dataset.go]) { open.add(t.dataset.go); draw(); } }
+});
+const setZoom = z => { zoom = Math.min(1.6, Math.max(.5, z)); $("#canvas").style.transform = `scale(${zoom})`; };
+$("#zi").onclick = () => setZoom(zoom + .15); $("#zo").onclick = () => setZoom(zoom - .15);
+$("#all").onclick = () => { Object.keys(kids).forEach(k => k && open.add(k)); draw(); focusNode(sel); };
+$("#none").onclick = () => { open = new Set(["goc"]); sel = "goc"; draw(); show(); $("#scroll").scrollTo(0, 0); };
+$("#scroll").addEventListener("wheel", e => { if (e.ctrlKey) { e.preventDefault(); setZoom(zoom - Math.sign(e.deltaY) * .1); } }, { passive: false });
+{ const s = $("#scroll"); let d = null;
+  s.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && !e.target.closest("button")) { d = [e.clientX, e.clientY, s.scrollLeft, s.scrollTop]; s.classList.add("drag"); } });
+  addEventListener("pointermove", e => { if (d) s.scrollTo(d[2] - e.clientX + d[0], d[3] - e.clientY + d[1]); });
+  addEventListener("pointerup", () => { d = null; s.classList.remove("drag"); }); }
+$("#q").oninput = $("#q").onfocus = find;
+addEventListener("keydown", e => { if (e.key === "Escape") $("#hits").hidden = true; if (e.key === "Enter" && e.target.id === "q") $("#hits button")?.click(); });
+$("#sl").innerHTML = `<option value="0">Tất cả</option>` + Object.keys(SL).map(s => `<option value="${s}">${s}. ${SL[s]}</option>`).join(""); $("#sl").onchange = nums;
+$("#qlist").innerHTML = NODES.filter(n => n.ask).reverse().sort((a, b) => b.ask.localeCompare(a.ask)).map(n => `<li><button data-go="${n.id}"><b>${n.t}</b><span>${day(n.ask)}${n.say ? " · " + n.say : ""}</span></button></li>`).join("");
+nums();
+const h0 = location.hash.slice(1); by[h0] ? go(h0) : (draw(), show());
+document.fonts?.ready.then(draw);
+</script>
+</body>
+</html>

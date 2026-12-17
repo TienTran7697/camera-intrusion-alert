@@ -72,9 +72,20 @@ i7-12700H (20 luồng), RTX 3050 Ti Laptop 4 GB VRAM, RAM 16 GB. Huấn luyện 
 - Báo cáo tuần 4–6 (viết 19/11/2026): nội dung ở `work/tuan/noi_dung_tuan_456.py`; tuần 4 đủ số liệu thật; tuần 5–6 có các ô tô vàng {{...}} cho việc chưa làm (ngưỡng INT8, ảnh 416, kiểm tra chéo nhãn, video demo, slide, README, nộp bài). Đã chép sang `DoAn/Bao cao Tuan/`.
 
 ## Slide bảo vệ (19/11/2026)
-- `Slide bao ve do an.pptx` (21 slide, dựng từ `Mẫu thực hiện đồ án/5. Mẫu Slide báo cáo.pptx` bằng `work/slide/build_slides.py`, python-pptx ở scratchpad pylib2). 15 phút: Bảo slide 1–7, Nhân 8–12, Tiễn 13–17; sau đó Tài liệu tham khảo, Hỏi đáp, 2 phụ lục. Mỗi slide có ghi chú lời nói (speaker notes) ghi rõ người trình bày. Đã chép sang `DoAn/`.
+- `Slide bao ve do an.pptx` (22 slide từ 17/12/2026: thêm slide 18 Phân công công việc, các slide sau lùi 1; dựng từ `Mẫu thực hiện đồ án/5. Mẫu Slide báo cáo.pptx` bằng `work/slide/build_slides.py`, python-pptx ở scratchpad pylib2). 15 phút: Bảo slide 1–7, Nhân 8–12, Tiễn 13–17; sau đó Tài liệu tham khảo, Hỏi đáp, 2 phụ lục. Mỗi slide có ghi chú lời nói (speaker notes) ghi rõ người trình bày. Đã chép sang `DoAn/`.
 
 - 09/12/2026: người dùng tự sửa trang bìa (bỏ MSSV) trong bản DoAn; đã chèn mục 1.5 "Tỷ lệ đóng góp" (Bảng 1.3, mỗi người 33,33%) bằng `work/report/add_section_1_5.py`, cập nhật mục lục (63 trang), đồng bộ sang Claude/. **Từ đây sửa trực tiếp file Word; KHÔNG chạy lại build_report.py (sẽ mất các chỉnh sửa tay và mục 1.5).**
+
+- 17/12/2026: rút gọn Bảng 1.3 và đoạn dẫn mục 1.5 bằng `work/report/update_table_1_3.py` (nội dung người dùng đã duyệt). Nhãn video cửa hàng vẫn `verified = 0`, chưa thành viên nào kiểm tra.
+
+- 17/12/2026: **slide dùng chính là `Slide bao cao do an - Final.pptx`** (20 slide, bỏ 2 phụ lục, sao từ bản người dùng sửa trong `DoAn/`). `Slide bao ve do an.pptx` (22 slide) chỉ giữ trên máy, đã đưa vào `.gitignore`. Sửa trực tiếp bản Final, không dựng lại bằng script.
+
+## Kịch bản thuyết trình và demo (16/12/2026)
+- `Kich ban thuyet trinh va demo.docx` (dựng bằng `work/slide/build_kich_ban.py`). **Từ 17/12/2026: tổng đúng 10 phút, gồm demo 1:15.** Nhân phần 1–2 (slide 1–7), Bảo phần 3 (slide 8–12), Tiễn phần 4–5 (slide 13–18). Ghi chú (Notes) trong slide Final đã theo cách chia này.
+
+## Cây tri thức (16/12/2026)
+- `cay_tri_thuc.html`: trang tương tác (Cây, Số trên slide, Câu đã hỏi). **Quy ước: mỗi khi người dùng hỏi một câu về đồ án, trả lời xong thì thêm một nút vào cuối nhánh phù hợp trong mảng `NODES`** (id, up, ask: "YYYY-MM-DD#nn" với nn là thứ tự câu hỏi trong ngày, t, h, say, src). Câu đã có nút thì sửa nút đó và thêm `ask`.
+- Nguồn từng con số trên slide nằm ở mảng `NUMS` [slide, số, ý nghĩa, cách tính, [[đường dẫn, dòng]]]. Sửa slide hoặc chạy lại đo đạc thì cập nhật mảng này, kiểm tra lại số dòng.
 
 ## Git (19/11/2026)
 - Thư mục `Claude/` là repo git (nhánh main, remote origin = https://github.com/TienTran7697/camera-intrusion-alert.git, public theo yêu cầu). `.gitignore` bỏ ảnh dataset, yolo11x.pt, 720p, outputs/, log, thư mục tạm. ~384 MB, 277 tệp. README.md có Phần A (chạy demo) và Phần B (làm lại từng bước). Video CAVIAR KHÔNG đưa lên git (tải bằng `code/download_data.py`), chỉ 2 video cửa hàng có trong repo. Người dùng tự `git push`.
