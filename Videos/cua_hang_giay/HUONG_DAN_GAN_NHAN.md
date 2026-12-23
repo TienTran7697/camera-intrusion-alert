@@ -3,7 +3,7 @@
 Mục tiêu: tạo nhãn chuẩn `events_gt.csv` cho Video1 và Video2, hai vùng **Z1** (bục trưng bày bên trái) và **Z3** (lối đi giữa). Nhãn này dùng để chấm điểm hệ thống (đúng, bỏ sót, báo nhầm, độ trễ), so sánh FP32 với INT8. Vì vậy nhãn phải do người xem video, **không** chép từ kết quả của mô hình.
 
 ## 1. Chuẩn bị (chỉ làm một lần)
-Mở PowerShell trong thư mục `Claude/code/labeling`, chạy:
+Mở PowerShell trong thư mục `Source/code/labeling`, chạy:
 ```
 python prepare_720p.py
 ```

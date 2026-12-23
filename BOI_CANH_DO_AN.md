@@ -27,9 +27,9 @@ Video → **YOLO11n** (lớp person) → **ByteTrack** (ID) → điểm chân p 
 - **Đã làm xong (19/11/2026):** `code/core/evidence.py`, `code/core/pipeline.py`, `code/app/run_pipeline.py`; chậm hơn ~4 % khi bật cả clip. Đã đổi việc của Tiễn trong kế hoạch Excel (tuần 4) thành lưu bằng chứng vào SQLite.
 
 ## Dữ liệu
-- Huấn luyện, hiệu chuẩn và test phát hiện người: **Human Dataset (Kaggle, fareselmenshawii)**, nằm ở `Claude/Dataset`. Bộ gốc chỉ có train và val (17.754 ảnh). Đã loại 111 ảnh val trùng với train và tách phần val còn lại làm đôi: **train 13.754 / val 1.944 / test 1.945** (seed 42, cấu hình ở `Dataset/data.yaml`). Chi tiết: `work/ket_qua_kiem_tra_dataset.md`.
+- Huấn luyện, hiệu chuẩn và test phát hiện người: **Human Dataset (Kaggle, fareselmenshawii)**, nằm ở `Source/Dataset`. Bộ gốc chỉ có train và val (17.754 ảnh). Đã loại 111 ảnh val trùng với train và tách phần val còn lại làm đôi: **train 13.754 / val 1.944 / test 1.945** (seed 42, cấu hình ở `Dataset/data.yaml`). Chi tiết: `work/ket_qua_kiem_tra_dataset.md`.
 - Video kiểm thử và demo: **CAVIAR** (Walk1–3, Browse1–4, Meet_WalkTogether1, Meet_WalkSplit, Meet_Crowd) và **MOT17-02/04/09** (mỗi cảnh chỉ lấy một bản).
-- **Đã tải 10 video CAVIAR** vào `Claude/Videos/CAVIAR`. Cả 10 video cùng một camera, nhìn từ trên xuống, 384×288, 25 FPS, tổng khoảng 5,9 phút. **Đã chốt vùng A** (khu quầy và sofa bên trái, giữ nguyên cạnh trên) dùng chung cho cả 10 video. Đã tạo nhãn sự kiện tự động từ khung bao gốc của CAVIAR: 33 lượt vào, 6 ca sát mép (`Videos/CAVIAR/events_gt.csv`, script `code/labeling/`). Đề xuất chia dev/test trong `Videos/CAVIAR/split.json`. Nhãn đang chờ nhóm duyệt bằng video trong `Videos/_review`. Chi tiết: `Videos/THONG_TIN_VIDEO.md`. MOT17 chưa tải.
+- **Đã tải 10 video CAVIAR** vào `Source/Videos/CAVIAR`. Cả 10 video cùng một camera, nhìn từ trên xuống, 384×288, 25 FPS, tổng khoảng 5,9 phút. **Đã chốt vùng A** (khu quầy và sofa bên trái, giữ nguyên cạnh trên) dùng chung cho cả 10 video. Đã tạo nhãn sự kiện tự động từ khung bao gốc của CAVIAR: 33 lượt vào, 6 ca sát mép (`Videos/CAVIAR/events_gt.csv`, script `code/labeling/`). Đề xuất chia dev/test trong `Videos/CAVIAR/split.json`. Nhãn đang chờ nhóm duyệt bằng video trong `Videos/_review`. Chi tiết: `Videos/THONG_TIN_VIDEO.md`. MOT17 chưa tải.
 - **Video cửa hàng giày (nhóm bổ sung 18/11/2026):** 2 video camera giám sát thật (`Videos/cua_hang_giay/Video1.mp4`, `Video2.mp4`), 2560×1440, 25 FPS, HEVC, tổng khoảng 10,4 phút, cùng một góc máy nhìn chéo xuống, rất đông người. **Chỉ dùng làm test và demo.** Đã chốt hai vùng **Z1 (bục trưng bày)** và **Z3 (lối đi giữa, giả lập lối thoát hiểm)** trong `zones.json`. Đã có nhãn sự kiện (18/11/2026) trong `events_gt.csv`: Z1 gán tay (Video1 0, Video2 2 lượt ngồi trên bục, chân dưới sàn); Z3 bán tự động bằng YOLO11x rồi xem lại (Video1 36, Video2 25 lượt); `verified=0`, nhóm cần kiểm tra lại. Có mặt khách hàng thật: làm mờ khi đưa vào báo cáo hoặc slide.
 - Nhóm tự vẽ vùng và gán nhãn thời điểm vào/ra. Video dùng để chỉnh ngưỡng phải tách riêng với video dùng cho kiểm thử cuối.
 
@@ -74,7 +74,7 @@ i7-12700H (20 luồng), RTX 3050 Ti Laptop 4 GB VRAM, RAM 16 GB. Huấn luyện 
 ## Slide bảo vệ (19/11/2026)
 - `Slide bao ve do an.pptx` (22 slide từ 17/12/2026: thêm slide 18 Phân công công việc, các slide sau lùi 1; dựng từ `Mẫu thực hiện đồ án/5. Mẫu Slide báo cáo.pptx` bằng `work/slide/build_slides.py`, python-pptx ở scratchpad pylib2). 15 phút: Bảo slide 1–7, Nhân 8–12, Tiễn 13–17; sau đó Tài liệu tham khảo, Hỏi đáp, 2 phụ lục. Mỗi slide có ghi chú lời nói (speaker notes) ghi rõ người trình bày. Đã chép sang `DoAn/`.
 
-- 09/12/2026: người dùng tự sửa trang bìa (bỏ MSSV) trong bản DoAn; đã chèn mục 1.5 "Tỷ lệ đóng góp" (Bảng 1.3, mỗi người 33,33%) bằng `work/report/add_section_1_5.py`, cập nhật mục lục (63 trang), đồng bộ sang Claude/. **Từ đây sửa trực tiếp file Word; KHÔNG chạy lại build_report.py (sẽ mất các chỉnh sửa tay và mục 1.5).**
+- 09/12/2026: người dùng tự sửa trang bìa (bỏ MSSV) trong bản DoAn; đã chèn mục 1.5 "Tỷ lệ đóng góp" (Bảng 1.3, mỗi người 33,33%) bằng `work/report/add_section_1_5.py`, cập nhật mục lục (63 trang), đồng bộ sang Source/. **Từ đây sửa trực tiếp file Word; KHÔNG chạy lại build_report.py (sẽ mất các chỉnh sửa tay và mục 1.5).**
 
 - 17/12/2026: rút gọn Bảng 1.3 và đoạn dẫn mục 1.5 bằng `work/report/update_table_1_3.py` (nội dung người dùng đã duyệt). Nhãn video cửa hàng vẫn `verified = 0`, chưa thành viên nào kiểm tra.
 
@@ -88,7 +88,7 @@ i7-12700H (20 luồng), RTX 3050 Ti Laptop 4 GB VRAM, RAM 16 GB. Huấn luyện 
 - Nguồn từng con số trên slide nằm ở mảng `NUMS` [slide, số, ý nghĩa, cách tính, [[đường dẫn, dòng]]]. Sửa slide hoặc chạy lại đo đạc thì cập nhật mảng này, kiểm tra lại số dòng.
 
 ## Git (19/11/2026)
-- Thư mục `Claude/` là repo git (nhánh main, remote origin = https://github.com/TienTran7697/camera-intrusion-alert.git, public theo yêu cầu). `.gitignore` bỏ ảnh dataset, yolo11x.pt, 720p, outputs/, log, thư mục tạm. ~384 MB, 277 tệp. README.md có Phần A (chạy demo) và Phần B (làm lại từng bước). Video CAVIAR KHÔNG đưa lên git (tải bằng `code/download_data.py`), chỉ 2 video cửa hàng có trong repo. Người dùng tự `git push`.
+- Thư mục `Source/` là repo git (nhánh main, remote origin = https://github.com/TienTran7697/camera-intrusion-alert.git, public theo yêu cầu). `.gitignore` bỏ ảnh dataset, yolo11x.pt, 720p, outputs/, log, thư mục tạm. ~384 MB, 277 tệp. README.md có Phần A (chạy demo) và Phần B (làm lại từng bước). Video CAVIAR KHÔNG đưa lên git (tải bằng `code/download_data.py`), chỉ 2 video cửa hàng có trong repo. Người dùng tự `git push`.
 
 ## Tiến độ
 - Đã có bản nháp Chương 1 do Codex tạo: `C:/Users/Admin/Documents/Codex/2026-10-21/h/outputs/Bao cao do an - Du thao Chuong 1.docx`

@@ -1,6 +1,6 @@
 # Kết quả kiểm tra Human Dataset (05/11/2026)
 
-Thư mục: `Claude/Dataset` (định dạng YOLO; script: `work/check_dataset.py`; ảnh mẫu: `work/grid_train.png`, `work/grid_val.png`)
+Thư mục: `Source/Dataset` (định dạng YOLO; script: `work/check_dataset.py`; ảnh mẫu: `work/grid_train.png`, `work/grid_val.png`)
 
 | | train | val |
 |---|---|---|

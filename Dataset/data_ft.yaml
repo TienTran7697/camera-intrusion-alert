@@ -1,6 +1,6 @@
 # Fine-tune tuần 3: Human Dataset + khung hình CAVIAR (chỉ video tập DEV, xem code/train/extract_caviar_frames.py)
 # Tập test ảnh giữ nguyên là test của Human Dataset; tập test video là 5 video CAVIAR test + 2 video cửa hàng giày.
-path: D:/7.UIT/14.TTNT_Cho_He_Thong_Nhung/Claude/Dataset
+path: D:/7.UIT/14.TTNT_Cho_He_Thong_Nhung/Source/Dataset
 train: [images/train, caviar_dev/images/train]
 val: [images/val, caviar_dev/images/val]
 test: images/test
